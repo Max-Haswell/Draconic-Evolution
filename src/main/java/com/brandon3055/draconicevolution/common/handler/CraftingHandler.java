@@ -5,6 +5,7 @@ import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraftforge.oredict.RecipeSorter;
 import net.minecraftforge.oredict.ShapedOreRecipe;
 import net.minecraftforge.oredict.ShapelessOreRecipe;
 
@@ -20,6 +21,12 @@ import cpw.mods.fml.common.registry.GameRegistry;
 public class CraftingHandler {
 
     public static void init() {
+        RecipeSorter.register(
+                "draconicevolution:shapedoreenergy",
+                ShapedOreEnergyRecipe.class,
+                RecipeSorter.Category.SHAPED,
+                "after:forge:shapedore");
+
         // todo In 1.8-1.9 when the feature modals are implemented add a dependency system to automatically disable a
         // recipe if a required component is disabled
 
