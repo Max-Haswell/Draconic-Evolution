@@ -131,8 +131,7 @@ public class TileWirelessEnergyTransceiver extends TileRemoteEnergyBase {
         super.receiveObjectFromServer(index, object);
         if (index >= 10 && object instanceof Short) {
             int receiverIndex = index - 10;
-            if (receiverIndex < receiverList.size()
-                    && receiverList.get(receiverIndex).particleEnergyCounter < 10000) {
+            if (receiverIndex < receiverList.size() && receiverList.get(receiverIndex).particleEnergyCounter < 10000) {
                 receiverList.get(receiverIndex).particleEnergyCounter += (Short) object;
             }
         }
@@ -179,9 +178,10 @@ public class TileWirelessEnergyTransceiver extends TileRemoteEnergyBase {
         } else if (mode.equals(Wrench.UNBIND_MODE)) {
             Iterator<LinkedReceiver> iterator = receiverList.iterator();
             while (iterator.hasNext()) {
-                LinkedReceiver receiver = iterator.next();
-                if (x == receiver.xCoord && y == receiver.yCoord && z == receiver.zCoord
-                        && side == receiver.connectionSide) {
+                LinkedReceiver linkedReceiver = iterator.next();
+                if (x == linkedReceiver.xCoord && y == linkedReceiver.yCoord
+                        && z == linkedReceiver.zCoord
+                        && side == linkedReceiver.connectionSide) {
                     player.addChatComponentMessage(new ChatComponentTranslation("msg.de.unLinked.txt"));
                     iterator.remove();
                     worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);

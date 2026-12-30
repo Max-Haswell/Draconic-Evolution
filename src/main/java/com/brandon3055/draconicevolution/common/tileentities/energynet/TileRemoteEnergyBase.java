@@ -112,13 +112,10 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
 
                 double flowPercent = getFlow(getCapacity(), remoteTile.getCapacity());
                 int flow = (int) (flowPercent / 100D * maxFlow);
-                int transferred = storage.extractEnergy(
-                        remoteStorage.receiveEnergy(storage.extractEnergy(flow, true), false),
-                        false);
+                int transferred = storage
+                        .extractEnergy(remoteStorage.receiveEnergy(storage.extractEnergy(flow, true), false), false);
 
-                device.energyFlow = maxFlow > 0
-                        ? Math.max(0, Math.min(100D, transferred / maxFlow * 100D))
-                        : 0;
+                device.energyFlow = maxFlow > 0 ? Math.max(0, Math.min(100D, transferred / maxFlow * 100D)) : 0;
 
                 detectAndSendChanges(linkedDevices.indexOf(device));
             }
