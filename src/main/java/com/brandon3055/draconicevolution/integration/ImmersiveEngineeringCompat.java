@@ -17,16 +17,14 @@ import cpw.mods.fml.common.Loader;
  * Optional Arc Furnace recipes for Draconic Evolution tools and armor.
  *
  * <p>
- * Immersive Engineering's automatic recycling profiler cannot follow every
- * crafting chain, in particular chains which consume another tool or armor
- * piece. Explicit recipes provide a fallback without changing any of DE's
- * crafting recipes. Only metal ingredients used directly by a crafting recipe
- * are returned; vanilla equipment and DE cores are not duplicated.
+ * Immersive Engineering's automatic recycling profiler cannot follow every crafting chain, in particular chains which
+ * consume another tool or armor piece. Explicit recipes provide a fallback without changing any of DE's crafting
+ * recipes. Only metal ingredients used directly by a crafting recipe are returned; vanilla equipment and DE cores are
+ * not duplicated.
  */
 public final class ImmersiveEngineeringCompat {
 
-    private static final String ARC_FURNACE_RECIPE_CLASS =
-            "blusunrize.immersiveengineering.api.crafting.ArcFurnaceRecipe";
+    private static final String ARC_FURNACE_RECIPE_CLASS = "blusunrize.immersiveengineering.api.crafting.ArcFurnaceRecipe";
     private static final int RECYCLING_TIME = 100;
     private static final int RECYCLING_ENERGY = 512;
 
@@ -111,8 +109,11 @@ public final class ImmersiveEngineeringCompat {
     }
 
     private static void register(Method addRecipe, Item input, Item output, int outputCount) {
-        if (input == null || output == null || !ModItems.isEnabled(input) || !ModItems.isEnabled(output)
-                || !hasCraftingRecipe(input)) return;
+        if (input == null || output == null
+                || !ModItems.isEnabled(input)
+                || !ModItems.isEnabled(output)
+                || !hasCraftingRecipe(input))
+            return;
 
         // DE tools and armor use energy/NBT instead of durability. A wildcard
         // input also makes the recipe usable for any metadata variant.
