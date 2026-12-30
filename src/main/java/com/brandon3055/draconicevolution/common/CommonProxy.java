@@ -102,6 +102,7 @@ import com.brandon3055.draconicevolution.common.utils.LogHelper;
 import com.brandon3055.draconicevolution.common.utils.handlers.FileHandler;
 import com.brandon3055.draconicevolution.common.utils.handlers.ProcessHandler;
 import com.brandon3055.draconicevolution.common.world.DraconicWorldGenerator;
+import com.brandon3055.draconicevolution.integration.ImmersiveEngineeringCompat;
 import com.brandon3055.draconicevolution.integration.computers.CCOCIntegration;
 
 import cpw.mods.fml.common.FMLCommonHandler;
@@ -168,6 +169,7 @@ public class CommonProxy {
     public void postInit(FMLPostInitializationEvent event) {
         BalanceConfigHandler.finishLoading();
         OreDoublingRegistry.init();
+        ImmersiveEngineeringCompat.init();
         this.achievements.registerAchievementPane();
         LogHelper.info("Finished PostInitialization");
     }
