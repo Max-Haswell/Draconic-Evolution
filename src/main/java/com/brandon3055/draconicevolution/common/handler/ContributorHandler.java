@@ -64,7 +64,7 @@ public class ContributorHandler {
 
     // region Reading online contributors list
     private static void readFile() {
-        File cFile = new File(FileHandler.configFolder, "/draconicevolution/contributors.json");
+        File cFile = new File(FileHandler.configFolder, "draconicevolution/contributors.json");
 
         if (!cFile.exists()) {
             LogHelper.error("Could not find contributors file");
@@ -137,7 +137,11 @@ public class ContributorHandler {
 
             try {
                 URL url = new URL("http://www.brandon3055.com/json/DEContributors.json");
-                File cFile = new File(FileHandler.configFolder, "/draconicevolution/contributors.json");
+                File cFile = new File(FileHandler.configFolder, "draconicevolution/contributors.json");
+                File parent = cFile.getParentFile();
+                if (parent != null && !parent.isDirectory() && !parent.mkdirs() && !parent.isDirectory()) {
+                    throw new IllegalStateException("Could not create contributors directory: " + parent);
+                }
 
                 InputStream is = url.openStream();
                 OutputStream os = new FileOutputStream(cFile);
