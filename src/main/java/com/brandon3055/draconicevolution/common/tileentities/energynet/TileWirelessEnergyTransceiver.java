@@ -1,6 +1,7 @@
 package com.brandon3055.draconicevolution.common.tileentities.energynet;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -72,12 +73,14 @@ public class TileWirelessEnergyTransceiver extends TileRemoteEnergyBase {
                 }
             }
         } else {
-            for (LinkedReceiver receiver : receiverList) {
+            Iterator<LinkedReceiver> iterator = receiverList.iterator();
+            while (iterator.hasNext()) {
+                LinkedReceiver receiver = iterator.next();
                 if (!receiver.isStillValid(worldObj)
                         && worldObj.getChunkFromBlockCoords(receiver.xCoord, receiver.zCoord).isChunkLoaded) {
-                    receiverList.remove(receiver);
+                    iterator.remove();
                     worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
-                    break;
+                    continue;
                 }
 
                 int sent = receiver.receiveEnergy(
@@ -126,10 +129,12 @@ public class TileWirelessEnergyTransceiver extends TileRemoteEnergyBase {
     @Override
     public void receiveObjectFromServer(int index, Object object) {
         super.receiveObjectFromServer(index, object);
-        if (index >= 10) {
-
-            if (receiverList.size() > index - 10 && receiverList.get(index - 10).particleEnergyCounter < 10000)
-                receiverList.get(index - 10).particleEnergyCounter += (Short) object;
+        if (index >= 10 && object instanceof Short) {
+            int receiverIndex = index - 10;
+            if (receiverIndex < receiverList.size()
+                    && receiverList.get(receiverIndex).particleEnergyCounter < 10000) {
+                receiverList.get(receiverIndex).particleEnergyCounter += (Short) object;
+            }
         }
     }
 
@@ -172,10 +177,13 @@ public class TileWirelessEnergyTransceiver extends TileRemoteEnergyBase {
             player.addChatComponentMessage(new ChatComponentTranslation("msg.de.linked.txt"));
             worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
         } else if (mode.equals(Wrench.UNBIND_MODE)) {
-            for (LinkedReceiver r2 : receiverList) {
-                if (x == r2.xCoord && y == r2.yCoord && z == r2.zCoord && side == r2.connectionSide) {
+            Iterator<LinkedReceiver> iterator = receiverList.iterator();
+            while (iterator.hasNext()) {
+                LinkedReceiver receiver = iterator.next();
+                if (x == receiver.xCoord && y == receiver.yCoord && z == receiver.zCoord
+                        && side == receiver.connectionSide) {
                     player.addChatComponentMessage(new ChatComponentTranslation("msg.de.unLinked.txt"));
-                    receiverList.remove(r2);
+                    iterator.remove();
                     worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
                     return;
                 }

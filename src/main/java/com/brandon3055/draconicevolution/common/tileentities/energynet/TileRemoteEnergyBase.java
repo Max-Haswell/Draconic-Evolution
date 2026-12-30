@@ -1,6 +1,7 @@
 package com.brandon3055.draconicevolution.common.tileentities.energynet;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
@@ -77,19 +78,16 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
     // **********Distribution Logic**********
 
     private void updateLinkedDevices() {
-        for (LinkedEnergyDevice device : linkedDevices) {
+        Iterator<LinkedEnergyDevice> iterator = linkedDevices.iterator();
+        while (iterator.hasNext()) {
+            LinkedEnergyDevice device = iterator.next();
             if (!device.isValid(worldObj)) {
-                if (worldObj.getChunkFromBlockCoords(device.xCoord, device.zCoord).isChunkLoaded) {
-                    linkedDevices.remove(device);
-                    updateLinkedDevices();
-                    return;
-                } else {
-                    continue;
-                }
+                if (worldObj.getChunkFromBlockCoords(device.xCoord, device.zCoord).isChunkLoaded) iterator.remove();
+                continue;
             }
 
             IRemoteEnergyHandler remoteTile = device.getEnergyTile(worldObj);
-            if (remoteTile == null) continue;
+            if (remoteTile == null || remoteTile.getStorage() == null) continue;
 
             if (worldObj.isRemote) {
                 int rType = 0;
@@ -103,25 +101,24 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
                 }
                 updateBeam(device, remoteTile, rType);
             } else {
+                EnergyStorage remoteStorage = remoteTile.getStorage();
                 double difference = getCapacity() - remoteTile.getCapacity();
                 double energyToEqual = Math
-                        .round(difference / 100D * (double) remoteTile.getStorage().getMaxEnergyStored() / 2.01D);
-                double maxFlow = Math.max(
-                        0,
-                        Math.min(
-                                energyToEqual,
-                                (double) Math.min(
-                                        storage.getMaxExtract(),
-                                        remoteTile.getStorage().getMaxEnergyStored()
-                                                - remoteTile.getStorage().getEnergyStored())));
+                        .round(difference / 100D * (double) remoteStorage.getMaxEnergyStored() / 2.01D);
+                double remoteFree = Math
+                        .max(0, (double) remoteStorage.getMaxEnergyStored() - remoteStorage.getEnergyStored());
+                double maxFlow = Math
+                        .max(0, Math.min(energyToEqual, Math.min((double) storage.getMaxExtract(), remoteFree)));
 
-                device.energyFlow = getFlow(getCapacity(), remoteTile.getCapacity());
-                int flow = (int) ((device.energyFlow / 100D) * maxFlow);
-                int transfered = storage.extractEnergy(
-                        remoteTile.getStorage().receiveEnergy(storage.extractEnergy(flow, true), false),
+                double flowPercent = getFlow(getCapacity(), remoteTile.getCapacity());
+                int flow = (int) (flowPercent / 100D * maxFlow);
+                int transferred = storage.extractEnergy(
+                        remoteStorage.receiveEnergy(storage.extractEnergy(flow, true), false),
                         false);
 
-                device.energyFlow = Math.max(0, Math.min(((double) transfered / 10000D) * 100D, 100D));
+                device.energyFlow = maxFlow > 0
+                        ? Math.max(0, Math.min(100D, transferred / maxFlow * 100D))
+                        : 0;
 
                 detectAndSendChanges(linkedDevices.indexOf(device));
             }
@@ -233,24 +230,20 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
             }
         } else if (mode.equals(Wrench.UNBIND_MODE)) {
             if (linkDat != null && linkDat.hasKey("Bound") && linkDat.getBoolean("Bound")) {
-                for (LinkedEnergyDevice ld : linkedDevices) {
+                Iterator<LinkedEnergyDevice> iterator = linkedDevices.iterator();
+                while (iterator.hasNext()) {
+                    LinkedEnergyDevice ld = iterator.next();
                     if (ld.xCoord == linkDat.getInteger("XCoord") && ld.yCoord == linkDat.getInteger("YCoord")
                             && ld.zCoord == linkDat.getInteger("ZCoord")) {
 
-                        if (!(ld.getTile(worldObj) instanceof TileRemoteEnergyBase)) {
+                        if (ld.getTile(worldObj) instanceof TileRemoteEnergyBase) {
+                            removeRemoteLink((TileRemoteEnergyBase) ld.getTile(worldObj));
+                        } else {
                             LogHelper.error(
                                     "TileRemoteEnergyBase - UNBIND - Remote tile invalid (This should be reported)");
-                            break;
                         }
 
-                        for (LinkedEnergyDevice rld : ((TileRemoteEnergyBase) ld.getTile(worldObj)).linkedDevices) {
-                            if (rld.xCoord == xCoord && rld.yCoord == yCoord && rld.zCoord == zCoord) {
-                                ((TileRemoteEnergyBase) ld.getTile(worldObj)).linkedDevices.remove(rld);
-                                break;
-                            }
-                        }
-
-                        linkedDevices.remove(ld);
+                        iterator.remove();
                         break;
                     }
                 }
@@ -270,17 +263,13 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
             if (this instanceof TileWirelessEnergyTransceiver)
                 ((TileWirelessEnergyTransceiver) this).receiverList.clear();
 
-            for (LinkedEnergyDevice ld : linkedDevices) {
-                if (!(ld.getTile(worldObj) instanceof TileRemoteEnergyBase)) {
+            Iterator<LinkedEnergyDevice> iterator = linkedDevices.iterator();
+            while (iterator.hasNext()) {
+                LinkedEnergyDevice ld = iterator.next();
+                if (ld.getTile(worldObj) instanceof TileRemoteEnergyBase) {
+                    removeRemoteLink((TileRemoteEnergyBase) ld.getTile(worldObj));
+                } else {
                     LogHelper.error("TileRemoteEnergyBase - UNBIND - Remote tile invalid (This should be reported)");
-                    break;
-                }
-
-                for (LinkedEnergyDevice rld : ((TileRemoteEnergyBase) ld.getTile(worldObj)).linkedDevices) {
-                    if (rld.xCoord == xCoord && rld.yCoord == yCoord && rld.zCoord == zCoord) {
-                        ((TileRemoteEnergyBase) ld.getTile(worldObj)).linkedDevices.remove(rld);
-                        break;
-                    }
                 }
             }
 
@@ -328,6 +317,18 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
         worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
 
         return true;
+    }
+
+    private void removeRemoteLink(TileRemoteEnergyBase remote) {
+        if (remote == this) return;
+        Iterator<LinkedEnergyDevice> iterator = remote.linkedDevices.iterator();
+        while (iterator.hasNext()) {
+            LinkedEnergyDevice device = iterator.next();
+            if (device.xCoord == xCoord && device.yCoord == yCoord && device.zCoord == zCoord) {
+                iterator.remove();
+                break;
+            }
+        }
     }
 
     public boolean handleOther(EntityPlayer player, ItemStack wrench) {

@@ -35,7 +35,7 @@ public class ContributorPacket implements IMessage {
 
     @Override
     public void toBytes(ByteBuf bytes) {
-        ByteBufUtils.writeUTF8String(bytes, contributor);
+        ByteBufUtils.writeUTF8String(bytes, contributor == null ? "" : contributor);
         bytes.writeBoolean(wings);
         bytes.writeBoolean(badge);
     }
@@ -48,7 +48,9 @@ public class ContributorPacket implements IMessage {
                 ContributorHandler.Contributor contributor1 = ContributorHandler.contributors.get(message.contributor);
 
                 if (ctx.side == Side.SERVER) {
-                    if (!contributor1.isUserValid(ctx.getServerHandler().playerEntity)) {
+                    EntityPlayer player = ctx.getServerHandler() == null ? null : ctx.getServerHandler().playerEntity;
+                    if (player == null || !message.contributor.equals(player.getCommandSenderName())
+                            || !contributor1.isUserValid(player)) {
                         return null;
                     }
 
@@ -58,11 +60,9 @@ public class ContributorPacket implements IMessage {
                     DraconicEvolution.network.sendToAll(message);
                 } else {
                     EntityPlayer player = DraconicEvolution.proxy.getClientPlayer();
-                    if (!contributor1.isUserValid(player)
-                            || message.contributor.equals(player.getCommandSenderName())) {
-                        return null;
-                    }
+                    if (player == null || message.contributor.equals(player.getCommandSenderName())) return null;
 
+                    // The server is the trusted source for settings of other contributors.
                     contributor1.contributorWingsEnabled = message.wings;
                     contributor1.patreonBadgeEnabled = message.badge;
                 }

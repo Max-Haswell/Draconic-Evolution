@@ -69,11 +69,20 @@ public class ContributorHandler {
 
     // region Reading online contributors list
     private static File getContributorsFile() {
-        return new File(FileHandler.configFolder, "draconicevolution/contributors.json");
+        if (FileHandler.configFolder == null) {
+            throw new IllegalStateException("Minecraft config directory is not initialized");
+        }
+        return new File(new File(FileHandler.configFolder, "draconicevolution"), "contributors.json");
     }
 
     private static boolean readFile() {
-        File cFile = getContributorsFile();
+        File cFile;
+        try {
+            cFile = getContributorsFile();
+        } catch (Exception e) {
+            LogHelper.error("Could not determine contributors file: " + e);
+            return false;
+        }
 
         if (!cFile.isFile()) {
             LogHelper.error("Could not find contributors file");
@@ -206,14 +215,23 @@ public class ContributorHandler {
         public boolean patreonBadgeEnabled = true;
         private boolean validated = false;
         private boolean isValid;
+        private UUID validatedPlayer;
+        private String validatedName;
 
         public Contributor() {}
 
         public boolean isUserValid(EntityPlayer player) {
-            if (!validated) {
-                isValid = !UUID
-                        .nameUUIDFromBytes(("OfflinePlayer:" + player.getCommandSenderName()).getBytes(Charsets.UTF_8))
-                        .equals(player.getUniqueID());
+            if (player == null || ign == null || !ign.equals(player.getCommandSenderName())) return false;
+
+            UUID playerId = player.getUniqueID();
+            String playerName = player.getCommandSenderName();
+            if (playerId == null || playerName == null) return false;
+            if (!validated || !playerId.equals(validatedPlayer) || !playerName.equals(validatedName)) {
+                isValid = !UUID.nameUUIDFromBytes(("OfflinePlayer:" + playerName).getBytes(Charsets.UTF_8))
+                        .equals(playerId);
+                validatedPlayer = playerId;
+                validatedName = playerName;
+                validated = true;
             }
             return isValid;
         }

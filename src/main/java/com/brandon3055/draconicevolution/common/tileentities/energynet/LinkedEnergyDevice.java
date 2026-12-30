@@ -1,6 +1,11 @@
 package com.brandon3055.draconicevolution.common.tileentities.energynet;
 
+import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagDouble;
+import net.minecraft.nbt.NBTTagFloat;
+import net.minecraft.nbt.NBTTagInt;
+import net.minecraft.nbt.NBTTagShort;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
@@ -43,7 +48,7 @@ public class LinkedEnergyDevice {
         compound.setInteger("X_" + key, xCoord);
         compound.setInteger("Y_" + key, yCoord);
         compound.setInteger("Z_" + key, zCoord);
-        compound.setShort("Flow_" + key, (short) energyFlow);
+        compound.setDouble("Flow_" + key, energyFlow);
         return this;
     }
 
@@ -53,13 +58,17 @@ public class LinkedEnergyDevice {
         zCoord = compound.getInteger("Z_" + key);
 
         String flowKey = "Flow_" + key;
-        if (compound.hasKey(flowKey)) {
-            energyFlow = compound.getShort(flowKey);
-        } else {
-            // Accept the legacy unseparated key; a missing key reads as zero.
-            energyFlow = compound.getShort("Flow" + key);
-        }
+        energyFlow = readFlow(compound, compound.hasKey(flowKey) ? flowKey : "Flow" + key);
+        energyFlow = Math.max(0, Math.min(100, energyFlow));
         return this;
+    }
+
+    private static double readFlow(NBTTagCompound compound, String key) {
+        NBTBase tag = compound.getTag(key);
+        if (tag instanceof NBTTagShort) return compound.getShort(key);
+        if (tag instanceof NBTTagInt) return compound.getInteger(key);
+        if (tag instanceof NBTTagDouble || tag instanceof NBTTagFloat) return compound.getDouble(key);
+        return 0;
     }
 
     @Override

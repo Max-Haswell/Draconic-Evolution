@@ -92,46 +92,47 @@ public class ResourceHandler {
         private boolean reloadRequired = false;
 
         public DownloadThread(List<String> imageURLs) {
-            this.imageURLs = new ArrayList<String>(imageURLs);
+            this.imageURLs = imageURLs == null ? new ArrayList<String>() : new ArrayList<String>(imageURLs);
         }
 
         @Override
         public void run() {
+            try {
+                for (String s : imageURLs) {
+                    try {
+                        boolean exists = checkExistence(s);
+                        if (!exists) {
+                            exists = downloadImage(s);
+                            if (exists) reloadRequired = true;
+                        }
+                        if (!exists) {
+                            wasSuccessful = false;
+                            continue;
+                        }
 
-            for (String s : imageURLs) {
-                boolean exists = checkExistence(s);
-                if (!exists) {
-                    exists = downloadImage(s);
-                    if (exists) reloadRequired = true;
-                }
-                if (!exists) {
-                    wasSuccessful = false;
-                    continue;
-                }
-
-                try {
-                    URL url = new URL(s);
-                    String fileName = url.getFile();
-                    String name = FilenameUtils.getName(fileName);
-                    BufferedImage bi = ImageIO.read(new File(getImagesFolder(), name));
-                    if (bi == null) {
+                        URL url = new URL(s);
+                        String fileName = url.getFile();
+                        String name = FilenameUtils.getName(fileName);
+                        BufferedImage bi = ImageIO.read(new File(getImagesFolder(), name));
+                        if (bi == null) {
+                            wasSuccessful = false;
+                            LogHelper.error("Image Read Failed: invalid image " + name);
+                            continue;
+                        }
+                        downloadedImages.put(name, new CustomResourceLocation(name, bi.getWidth(), bi.getHeight()));
+                    } catch (Exception e) {
                         wasSuccessful = false;
-                        LogHelper.error("Image Read Failed: invalid image " + name);
-                        continue;
+                        LogHelper.error("Image processing failed for " + s);
+                        e.printStackTrace();
                     }
-                    downloadedImages.put(name, new CustomResourceLocation(name, bi.getWidth(), bi.getHeight()));
-                } catch (MalformedURLException e) {
-                    wasSuccessful = false;
-                    LogHelper.error("Image Read Failed");
-                    e.printStackTrace();
-                } catch (IOException e) {
-                    wasSuccessful = false;
-                    LogHelper.error("Image Read Failed");
-                    e.printStackTrace();
                 }
+            } catch (Exception e) {
+                wasSuccessful = false;
+                LogHelper.error("Image download failed");
+                e.printStackTrace();
+            } finally {
+                isFinished = true;
             }
-
-            isFinished = true;
         }
 
         private static boolean downloadImage(String urlString) {
@@ -202,21 +203,27 @@ public class ResourceHandler {
         }
 
         Field f = ReflectionHelper.findField(Minecraft.class, "defaultResourcePacks", "field_110449_ao");
-        f.setAccessible(true);
+        if (f == null) {
+            LogHelper.warn("Unable to find the default resource pack list");
+            return;
+        }
         try {
+            f.setAccessible(true);
             List defaultResourcePacks = (List) f.get(Minecraft.getMinecraft());
+            if (defaultResourcePacks == null) return;
             defaultResourcePacks.add(new FolderResourcePack(rspack));
 
             f.set(Minecraft.getMinecraft(), defaultResourcePacks);
             LogHelper.info("RS Added");
-        } catch (IllegalAccessException e) {
+        } catch (Exception e) {
+            LogHelper.error("Unable to register the resource pack: " + e);
             e.printStackTrace();
         }
     }
 
     public static File getConfigFolder() {
         if (saveFolder == null) {
-            saveFolder = new File(savePath);
+            saveFolder = new File(savePath == null ? "config/draconicevolution" : savePath);
         }
         if (!saveFolder.exists()) saveFolder.mkdirs();
 
