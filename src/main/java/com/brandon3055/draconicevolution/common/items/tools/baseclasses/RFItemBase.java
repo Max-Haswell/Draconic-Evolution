@@ -87,9 +87,8 @@ public class RFItemBase extends ItemDE implements IEnergyContainerItem, IConfigu
     public int receiveEnergy(ItemStack container, int maxReceive, boolean simulate) {
         if (maxReceive <= 0) return 0;
         int energy = ItemNBTHelper.getInteger(container, "Energy", 0);
-        int energyReceived = Math.max(
-                0,
-                Math.min(getCapacity(container) - energy, Math.min(getMaxReceive(container), maxReceive)));
+        int energyReceived = Math
+                .max(0, Math.min(getCapacity(container) - energy, Math.min(getMaxReceive(container), maxReceive)));
         if (!simulate) {
             energy += energyReceived;
             ItemNBTHelper.setInteger(container, "Energy", energy);

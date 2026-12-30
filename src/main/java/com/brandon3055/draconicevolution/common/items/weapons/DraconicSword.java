@@ -135,9 +135,8 @@ public class DraconicSword extends ItemSword
     public int receiveEnergy(ItemStack container, int maxReceive, boolean simulate) {
         if (maxReceive <= 0) return 0;
         int energy = ItemNBTHelper.getInteger(container, "Energy", 0);
-        int energyReceived = Math.max(
-                0,
-                Math.min(getMaxEnergyStored(container) - energy, Math.min(this.maxReceive, maxReceive)));
+        int energyReceived = Math
+                .max(0, Math.min(getMaxEnergyStored(container) - energy, Math.min(this.maxReceive, maxReceive)));
         if (!simulate) {
             energy += energyReceived;
             ItemNBTHelper.setInteger(container, "Energy", energy);

@@ -162,7 +162,8 @@ public class ContributorHandler {
                 URLConnection connection = url.openConnection();
                 connection.setConnectTimeout(10000);
                 connection.setReadTimeout(15000);
-                try (InputStream is = connection.getInputStream(); OutputStream os = new FileOutputStream(temporaryFile)) {
+                try (InputStream is = connection.getInputStream();
+                        OutputStream os = new FileOutputStream(temporaryFile)) {
                     IOUtils.copy(is, os);
                 }
 

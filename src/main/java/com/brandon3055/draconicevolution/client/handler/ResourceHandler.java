@@ -225,9 +225,7 @@ public class ResourceHandler {
 
     public static File getImagesFolder() {
         if (imagesFolder == null) {
-            imagesFolder = new File(
-                    getConfigFolder(),
-                    "resources/assets/draconicevolution/textures/gui/manualimages");
+            imagesFolder = new File(getConfigFolder(), "resources/assets/draconicevolution/textures/gui/manualimages");
         }
         if (!imagesFolder.exists()) imagesFolder.mkdirs();
 
