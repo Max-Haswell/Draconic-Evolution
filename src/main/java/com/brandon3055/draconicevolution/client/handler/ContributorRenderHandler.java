@@ -13,8 +13,9 @@ import com.brandon3055.draconicevolution.common.handler.ContributorHandler.Contr
 /**
  * Client-only rendering for contributor wings and badges.
  *
- * <p>The contributor data and download logic remain in the common handler so
- * dedicated servers do not load Minecraft client classes.
+ * <p>
+ * The contributor data and download logic remain in the common handler so dedicated servers do not load Minecraft
+ * client classes.
  */
 public final class ContributorRenderHandler {
 
@@ -28,7 +29,8 @@ public final class ContributorRenderHandler {
 
             if (contributor.contributionLevel >= 1 && contributor.contributorWingsEnabled) renderWings(event);
             if (contributor.contribution != null && contributor.contribution.toLowerCase().contains("patreon")
-                    && contributor.patreonBadgeEnabled) renderBadge(event);
+                    && contributor.patreonBadgeEnabled)
+                renderBadge(event);
         }
     }
 

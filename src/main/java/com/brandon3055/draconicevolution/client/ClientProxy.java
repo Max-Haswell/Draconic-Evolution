@@ -285,7 +285,18 @@ public final class ClientProxy extends CommonProxy {
     public ParticleEnergyBeam linkedEnergyBeam(World worldObj, double x, double y, double z, double tx, double ty,
             double tz, int powerFlow, boolean advanced, LinkedEnergyDevice device, boolean render, int beamType) {
         ParticleEnergyBeam oldBeam = linkedEnergyBeams.get(device);
-        ParticleEnergyBeam beam = energyBeam(worldObj, x, y, z, tx, ty, tz, powerFlow, advanced, oldBeam, render,
+        ParticleEnergyBeam beam = energyBeam(
+                worldObj,
+                x,
+                y,
+                z,
+                tx,
+                ty,
+                tz,
+                powerFlow,
+                advanced,
+                oldBeam,
+                render,
                 beamType);
         if (beam == null) {
             linkedEnergyBeams.remove(device);

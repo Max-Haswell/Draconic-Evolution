@@ -7,8 +7,9 @@ import net.minecraft.world.World;
 /**
  * Common data describing one end of an energy link.
  *
- * <p>Client particle objects are deliberately kept out of this class. The
- * energy flow is common state and can therefore be serialized on both sides.
+ * <p>
+ * Client particle objects are deliberately kept out of this class. The energy flow is common state and can therefore be
+ * serialized on both sides.
  */
 public class LinkedEnergyDevice {
 
