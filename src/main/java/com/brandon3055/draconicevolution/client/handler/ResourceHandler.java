@@ -99,26 +99,35 @@ public class ResourceHandler {
         public void run() {
 
             for (String s : imageURLs) {
-                if (!checkExistence(s)) if (downloadImage(s)) reloadRequired = true;
-                if (checkExistence(s)) {
-                    try {
-                        URL url = new URL(s);
-                        String fileName = url.getFile();
+                boolean exists = checkExistence(s);
+                if (!exists) {
+                    exists = downloadImage(s);
+                    if (exists) reloadRequired = true;
+                }
+                if (!exists) {
+                    wasSuccessful = false;
+                    continue;
+                }
 
-                        BufferedImage bi = ImageIO.read(new File(getImagesFolder(), FilenameUtils.getName(fileName)));
-                        downloadedImages.put(
-                                FilenameUtils.getName(fileName),
-                                new CustomResourceLocation(
-                                        FilenameUtils.getName(fileName),
-                                        bi.getWidth(),
-                                        bi.getHeight()));
-                    } catch (MalformedURLException e) {
-                        LogHelper.error("Image Read Failed");
-                        e.printStackTrace();
-                    } catch (IOException e) {
-                        LogHelper.error("Image Read Failed");
-                        e.printStackTrace();
+                try {
+                    URL url = new URL(s);
+                    String fileName = url.getFile();
+                    String name = FilenameUtils.getName(fileName);
+                    BufferedImage bi = ImageIO.read(new File(getImagesFolder(), name));
+                    if (bi == null) {
+                        wasSuccessful = false;
+                        LogHelper.error("Image Read Failed: invalid image " + name);
+                        continue;
                     }
+                    downloadedImages.put(name, new CustomResourceLocation(name, bi.getWidth(), bi.getHeight()));
+                } catch (MalformedURLException e) {
+                    wasSuccessful = false;
+                    LogHelper.error("Image Read Failed");
+                    e.printStackTrace();
+                } catch (IOException e) {
+                    wasSuccessful = false;
+                    LogHelper.error("Image Read Failed");
+                    e.printStackTrace();
                 }
             }
 
@@ -134,13 +143,9 @@ public class ResourceHandler {
 
                 File dll = new File(getImagesFolder(), FilenameUtils.getName(fileName));
 
-                InputStream is = url.openStream();
-                OutputStream os = new FileOutputStream(dll);
-
-                ByteStreams.copy(is, os);
-
-                is.close();
-                os.close();
+                try (InputStream is = url.openStream(); OutputStream os = new FileOutputStream(dll)) {
+                    ByteStreams.copy(is, os);
+                }
 
             } catch (IOException e) {
                 LogHelper.error("Download Failed");
@@ -154,7 +159,8 @@ public class ResourceHandler {
             try {
                 URL url = new URL(urlS);
                 String fileName = url.getFile();
-                return Arrays.asList(getImagesFolder().list()).contains(FilenameUtils.getName(fileName));
+                String[] files = getImagesFolder().list();
+                return files != null && Arrays.asList(files).contains(FilenameUtils.getName(fileName));
             } catch (MalformedURLException e) {
                 LogHelper.error("Unable to check files existence. Invalid URL: " + urlS);
                 e.printStackTrace();
@@ -176,12 +182,12 @@ public class ResourceHandler {
     }
 
     private static void addRSPack() {
-        File rspack = new File(getConfigFolder(), "/resources");
+        File rspack = new File(getConfigFolder(), "resources");
         if (!rspack.exists()) return;
 
-        if (!Arrays.asList(rspack.list()).contains("pack.mcmeta")) {
-            try {
-                JsonWriter writer = new JsonWriter(new FileWriter(new File(rspack, "pack.mcmeta")));
+        String[] resourceFiles = rspack.list();
+        if (resourceFiles == null || !Arrays.asList(resourceFiles).contains("pack.mcmeta")) {
+            try (JsonWriter writer = new JsonWriter(new FileWriter(new File(rspack, "pack.mcmeta")))) {
                 writer.beginObject();
                 writer.name("pack");
                 writer.beginObject();
@@ -189,7 +195,6 @@ public class ResourceHandler {
                 writer.name("description").value("Draconic Evolution GUI Images");
                 writer.endObject();
                 writer.endObject();
-                writer.close();
             } catch (IOException e) {
                 LogHelper.error("Error creating pack.mcmeta");
                 e.printStackTrace();
@@ -213,14 +218,16 @@ public class ResourceHandler {
         if (saveFolder == null) {
             saveFolder = new File(savePath);
         }
-        if (!saveFolder.exists()) saveFolder.mkdir();
+        if (!saveFolder.exists()) saveFolder.mkdirs();
 
         return saveFolder;
     }
 
     public static File getImagesFolder() {
         if (imagesFolder == null) {
-            imagesFolder = new File(getConfigFolder(), "/resources/assets/draconicevolution/textures/gui/manualimages");
+            imagesFolder = new File(
+                    getConfigFolder(),
+                    "resources/assets/draconicevolution/textures/gui/manualimages");
         }
         if (!imagesFolder.exists()) imagesFolder.mkdirs();
 

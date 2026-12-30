@@ -65,12 +65,13 @@ public class LinkedReceiver {
 
     public void updateTarget(World world) {
         target = world.getBlock(xCoord, yCoord, zCoord);
+        if (target == null) return;
         tBBXMin = target.getBlockBoundsMinX();
-        tBBXMax = target.getBlockBoundsMinX();
-        tBBYMin = target.getBlockBoundsMinX();
-        tBBYMax = target.getBlockBoundsMinX();
-        tBBZMin = target.getBlockBoundsMinX();
-        tBBZMax = target.getBlockBoundsMinX();
+        tBBXMax = target.getBlockBoundsMaxX();
+        tBBYMin = target.getBlockBoundsMinY();
+        tBBYMax = target.getBlockBoundsMaxY();
+        tBBZMin = target.getBlockBoundsMinZ();
+        tBBZMax = target.getBlockBoundsMaxZ();
     }
 
     public void writeToNBT(NBTTagCompound compound, String tag) {

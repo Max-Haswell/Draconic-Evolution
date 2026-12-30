@@ -268,11 +268,10 @@ public final class ClientProxy extends CommonProxy {
         boolean inRange = ParticleHandler.isInRange(x, y, z, 50) || ParticleHandler.isInRange(tx, ty, tz, 50);
 
         if (beam == null || beam.isDead) {
-            if (inRange) {
-                beam = new ParticleEnergyBeam(worldObj, x, y, z, tx, ty, tz, 8, powerFlow, advanced, beamType);
+            if (!inRange) return null;
+            beam = new ParticleEnergyBeam(worldObj, x, y, z, tx, ty, tz, 8, powerFlow, advanced, beamType);
 
-                FMLClientHandler.instance().getClient().effectRenderer.addEffect(beam);
-            }
+            FMLClientHandler.instance().getClient().effectRenderer.addEffect(beam);
         } else if (!inRange) {
             beam.setDead();
             return null;
@@ -313,11 +312,10 @@ public final class ClientProxy extends CommonProxy {
         boolean inRange = ParticleHandler.isInRange(x, y, z, 50);
 
         if (beam == null || beam.isDead) {
-            if (inRange) {
-                beam = new ParticleEnergyField(worldObj, x, y, z, 8, type, advanced);
+            if (!inRange) return null;
+            beam = new ParticleEnergyField(worldObj, x, y, z, 8, type, advanced);
 
-                FMLClientHandler.instance().getClient().effectRenderer.addEffect(beam);
-            }
+            FMLClientHandler.instance().getClient().effectRenderer.addEffect(beam);
         } else if (!inRange) {
             beam.setDead();
             return null;
@@ -333,11 +331,10 @@ public final class ClientProxy extends CommonProxy {
         boolean inRange = ParticleHandler.isInRange(tile.xCoord, tile.yCoord, tile.zCoord, 50);
 
         if (beam == null || beam.isDead) {
-            if (inRange) {
-                beam = new ParticleReactorBeam(tile);
+            if (!inRange) return null;
+            beam = new ParticleReactorBeam(tile);
 
-                FMLClientHandler.instance().getClient().effectRenderer.addEffect(beam);
-            }
+            FMLClientHandler.instance().getClient().effectRenderer.addEffect(beam);
         } else if (!inRange) {
             beam.setDead();
             return null;

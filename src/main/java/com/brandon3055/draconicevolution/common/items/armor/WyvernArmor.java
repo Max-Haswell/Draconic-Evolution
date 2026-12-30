@@ -228,8 +228,9 @@ public class WyvernArmor extends ItemArmor implements ISpecialArmor, IConfigurab
     /* IEnergyContainerItem */
     @Override
     public int receiveEnergy(ItemStack container, int maxReceive, boolean simulate) {
+        if (maxReceive <= 0) return 0;
         int stored = ItemNBTHelper.getInteger(container, "Energy", 0);
-        int receive = Math.min(maxReceive, Math.min(getMaxEnergyStored(container) - stored, maxTransfer));
+        int receive = Math.max(0, Math.min(maxReceive, Math.min(getMaxEnergyStored(container) - stored, maxTransfer)));
         if (!simulate) {
             stored += receive;
             ItemNBTHelper.setInteger(container, "Energy", stored);
@@ -239,8 +240,9 @@ public class WyvernArmor extends ItemArmor implements ISpecialArmor, IConfigurab
 
     @Override
     public int extractEnergy(ItemStack container, int maxExtract, boolean simulate) {
+        if (maxExtract <= 0) return 0;
         int stored = ItemNBTHelper.getInteger(container, "Energy", 0);
-        int extract = Math.min(maxExtract, Math.min(maxTransfer, stored));
+        int extract = Math.max(0, Math.min(maxExtract, Math.min(maxTransfer, stored)));
         if (!simulate) {
             stored -= extract;
             ItemNBTHelper.setInteger(container, "Energy", stored);

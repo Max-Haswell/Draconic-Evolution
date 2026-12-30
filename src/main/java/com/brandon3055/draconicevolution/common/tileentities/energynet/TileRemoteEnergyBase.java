@@ -89,6 +89,7 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
             }
 
             IRemoteEnergyHandler remoteTile = device.getEnergyTile(worldObj);
+            if (remoteTile == null) continue;
 
             if (worldObj.isRemote) {
                 int rType = 0;
@@ -105,12 +106,14 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
                 double difference = getCapacity() - remoteTile.getCapacity();
                 double energyToEqual = Math
                         .round(difference / 100D * (double) remoteTile.getStorage().getMaxEnergyStored() / 2.01D);
-                double maxFlow = Math.min(
-                        energyToEqual,
-                        (double) Math.min(
-                                storage.getMaxExtract(),
-                                remoteTile.getStorage().getMaxEnergyStored()
-                                        - remoteTile.getStorage().getEnergyStored()));
+                double maxFlow = Math.max(
+                        0,
+                        Math.min(
+                                energyToEqual,
+                                (double) Math.min(
+                                        storage.getMaxExtract(),
+                                        remoteTile.getStorage().getMaxEnergyStored()
+                                                - remoteTile.getStorage().getEnergyStored())));
 
                 device.energyFlow = getFlow(getCapacity(), remoteTile.getCapacity());
                 int flow = (int) ((device.energyFlow / 100D) * maxFlow);
@@ -118,7 +121,7 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
                         remoteTile.getStorage().receiveEnergy(storage.extractEnergy(flow, true), false),
                         false);
 
-                device.energyFlow = Math.min(((double) transfered / 10000D) * 100D, 100D);
+                device.energyFlow = Math.max(0, Math.min(((double) transfered / 10000D) * 100D, 100D));
 
                 detectAndSendChanges(linkedDevices.indexOf(device));
             }
@@ -165,15 +168,20 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
     @SideOnly(Side.CLIENT)
     @Override
     public void receiveObjectFromServer(int index, Object object) {
-        if (index == 0 && object instanceof DataUtils.IntPair
-                && linkedDevices.size() > ((DataUtils.IntPair) object).i1) {
-            linkedDevices.get(((DataUtils.IntPair) object).i1).energyFlow = ((DataUtils.IntPair) object).i2;
-        } else if (index == 1) storage.setEnergyStored((Integer) object);
+        if (index == 0 && object instanceof DataUtils.IntPair) {
+            int deviceIndex = ((DataUtils.IntPair) object).i1;
+            if (deviceIndex >= 0 && deviceIndex < linkedDevices.size()) {
+                linkedDevices.get(deviceIndex).energyFlow = ((DataUtils.IntPair) object).i2;
+            }
+        } else if (index == 1 && object instanceof Integer) {
+            storage.setEnergyStored((Integer) object);
+        }
     }
 
     @Override
     public double getCapacity() {
-        return ((double) storage.getEnergyStored() / (double) storage.getMaxEnergyStored()) * 100D;
+        int capacity = storage.getMaxEnergyStored();
+        return capacity > 0 ? ((double) storage.getEnergyStored() / (double) capacity) * 100D : 0;
     }
 
     /**

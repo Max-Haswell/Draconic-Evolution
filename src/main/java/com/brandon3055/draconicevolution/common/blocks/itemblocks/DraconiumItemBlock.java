@@ -51,13 +51,13 @@ public class DraconiumItemBlock extends ItemBlock implements IEnergyContainerIte
 
     @Override
     public int receiveEnergy(ItemStack container, int maxReceive, boolean simulate) {
-        if (container.getItemDamage() != 0 || container.stackSize <= 0) return 0;
+        if (container.getItemDamage() != 0 || container.stackSize <= 0 || maxReceive <= 0) return 0;
         maxReceive /= container.stackSize;
         if (container.stackTagCompound == null) {
             container.stackTagCompound = new NBTTagCompound();
         }
         int energy = container.stackTagCompound.getInteger("Energy");
-        int energyReceived = Math.min(capacity - energy, Math.min(this.maxReceive, maxReceive));
+        int energyReceived = Math.max(0, Math.min(capacity - energy, Math.min(this.maxReceive, maxReceive)));
 
         if (!simulate) {
             energy += energyReceived;

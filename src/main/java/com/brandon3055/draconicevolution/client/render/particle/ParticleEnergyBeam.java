@@ -152,7 +152,8 @@ public class ParticleEnergyBeam extends EntityFX {
         GL11.glPushMatrix();
         // GL11.glPushAttrib(GL11.GL_ATTRIB_STACK_DEPTH);
         float var9 = 1.0F;
-        float slide = (float) getPlayer().ticksExisted;
+        EntityPlayer player = getPlayer();
+        float slide = player != null ? player.ticksExisted : 0;
         float size = (float) flow / 100f * 2f; // 0.7F;
         if (advanced) Minecraft.getMinecraft().renderEngine.bindTexture(beamTextureAdvanced);
         else Minecraft.getMinecraft().renderEngine.bindTexture(beamTextureBasic);

@@ -28,9 +28,9 @@ public class EnergyStorage implements IEnergyStorage {
 
     public EnergyStorage(int capacity, int maxReceive, int maxExtract) {
 
-        this.capacity = capacity;
-        this.maxReceive = maxReceive;
-        this.maxExtract = maxExtract;
+        this.capacity = Math.max(0, capacity);
+        this.maxReceive = Math.max(0, maxReceive);
+        this.maxExtract = Math.max(0, maxExtract);
     }
 
     public EnergyStorage readFromNBT(NBTTagCompound nbt) {
@@ -39,6 +39,8 @@ public class EnergyStorage implements IEnergyStorage {
 
         if (energy > capacity) {
             energy = capacity;
+        } else if (energy < 0) {
+            energy = 0;
         }
         return this;
     }
@@ -54,21 +56,23 @@ public class EnergyStorage implements IEnergyStorage {
 
     public void setCapacity(int capacity) {
 
-        this.capacity = capacity;
+        this.capacity = Math.max(0, capacity);
 
-        if (energy > capacity) {
-            energy = capacity;
+        if (energy > this.capacity) {
+            energy = this.capacity;
+        } else if (energy < 0) {
+            energy = 0;
         }
     }
 
     public void setMaxReceive(int maxReceive) {
 
-        this.maxReceive = maxReceive;
+        this.maxReceive = Math.max(0, maxReceive);
     }
 
     public void setMaxExtract(int maxExtract) {
 
-        this.maxExtract = maxExtract;
+        this.maxExtract = Math.max(0, maxExtract);
     }
 
     public int getMaxReceive() {
@@ -119,7 +123,8 @@ public class EnergyStorage implements IEnergyStorage {
     @Override
     public int receiveEnergy(int maxReceive, boolean simulate) {
 
-        int energyReceived = Math.min(capacity - energy, Math.min(this.maxReceive, maxReceive));
+        if (maxReceive <= 0) return 0;
+        int energyReceived = Math.max(0, Math.min(capacity - energy, Math.min(this.maxReceive, maxReceive)));
 
         if (!simulate) {
             energy += energyReceived;
@@ -130,7 +135,8 @@ public class EnergyStorage implements IEnergyStorage {
     @Override
     public int extractEnergy(int maxExtract, boolean simulate) {
 
-        int energyExtracted = Math.min(energy, Math.min(this.maxExtract, maxExtract));
+        if (maxExtract <= 0) return 0;
+        int energyExtracted = Math.max(0, Math.min(energy, Math.min(this.maxExtract, maxExtract)));
 
         if (!simulate) {
             energy -= energyExtracted;
@@ -158,6 +164,8 @@ public class EnergyStorage implements IEnergyStorage {
 
         if (energy > capacity) {
             energy = capacity;
+        } else if (energy < 0) {
+            energy = 0;
         }
         return this;
     }

@@ -1,11 +1,16 @@
 package com.brandon3055.draconicevolution.common.handler;
 
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.FileReader;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.URL;
+import java.net.URLConnection;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -63,23 +68,26 @@ public class ContributorHandler {
     }
 
     // region Reading online contributors list
-    private static void readFile() {
-        File cFile = new File(FileHandler.configFolder, "draconicevolution/contributors.json");
+    private static File getContributorsFile() {
+        return new File(FileHandler.configFolder, "draconicevolution/contributors.json");
+    }
 
-        if (!cFile.exists()) {
+    private static boolean readFile() {
+        File cFile = getContributorsFile();
+
+        if (!cFile.isFile()) {
             LogHelper.error("Could not find contributors file");
-            return;
+            return false;
         }
 
-        try {
-            JsonReader reader = new JsonReader(new FileReader(cFile));
+        Map<String, Contributor> loadedContributors = new LinkedHashMap<>();
+        try (JsonReader reader = new JsonReader(
+                new InputStreamReader(new FileInputStream(cFile), StandardCharsets.UTF_8))) {
             reader.setLenient(true);
-
             reader.beginArray();
 
             while (reader.hasNext()) {
                 reader.beginObject();
-
                 Contributor contributor = new Contributor();
 
                 while (reader.hasNext()) {
@@ -90,21 +98,26 @@ public class ContributorHandler {
                         case "details" -> contributor.details = reader.nextString();
                         case "website" -> contributor.website = reader.nextString();
                         case "contributionLevel" -> contributor.contributionLevel = reader.nextInt();
+                        default -> reader.skipValue();
                     }
                 }
 
-                contributors.put(contributor.ign, contributor);
-
                 reader.endObject();
+                if (contributor.ign != null && !contributor.ign.isEmpty()) {
+                    loadedContributors.put(contributor.ign, contributor);
+                }
             }
 
             reader.endArray();
-
-            reader.close();
-            cFile.delete();
         } catch (Exception e) {
-            e.printStackTrace();
+            LogHelper.error("Could not read contributors file: " + e);
+            return false;
         }
+
+        contributors.clear();
+        contributors.putAll(loadedContributors);
+        if (!cFile.delete()) LogHelper.warn("Could not delete contributors file: " + cFile);
+        return true;
     }
 
     public static void tick() {
@@ -115,17 +128,17 @@ public class ContributorHandler {
 
         if (thread.isFinished()) {
             thread = null;
-            readFile();
-            successfulLoad = true;
+            successfulLoad = readFile();
         } else if (thread.isFailed()) {
             thread = null;
+            successfulLoad = false;
         }
     }
 
     public static class DLThread extends Thread {
 
-        private boolean finished = false;
-        private boolean failed = false;
+        private volatile boolean finished = false;
+        private volatile boolean failed = false;
 
         public DLThread() {
             super("DE Contributors DL Thread");
@@ -135,23 +148,31 @@ public class ContributorHandler {
         public void run() {
             super.run();
 
+            File temporaryFile = null;
             try {
                 URL url = new URL("http://www.brandon3055.com/json/DEContributors.json");
-                File cFile = new File(FileHandler.configFolder, "draconicevolution/contributors.json");
+                File cFile = getContributorsFile();
                 File parent = cFile.getParentFile();
-                if (parent != null && !parent.isDirectory() && !parent.mkdirs() && !parent.isDirectory()) {
+                if (parent == null) throw new IllegalStateException("Contributors file has no parent directory");
+                if (!parent.isDirectory() && !parent.mkdirs() && !parent.isDirectory()) {
                     throw new IllegalStateException("Could not create contributors directory: " + parent);
                 }
 
-                InputStream is = url.openStream();
-                OutputStream os = new FileOutputStream(cFile);
+                temporaryFile = File.createTempFile(cFile.getName(), ".tmp", parent);
+                URLConnection connection = url.openConnection();
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(15000);
+                try (InputStream is = connection.getInputStream(); OutputStream os = new FileOutputStream(temporaryFile)) {
+                    IOUtils.copy(is, os);
+                }
 
-                IOUtils.copy(is, os);
-
-                is.close();
-                os.close();
+                Files.move(temporaryFile.toPath(), cFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                temporaryFile = null;
                 finished = true;
             } catch (Exception e) {
+                if (temporaryFile != null && temporaryFile.exists() && !temporaryFile.delete()) {
+                    LogHelper.warn("Could not delete incomplete contributors download: " + temporaryFile);
+                }
                 LogHelper.error("Failed to download contributors list");
                 failed = true;
                 e.printStackTrace();

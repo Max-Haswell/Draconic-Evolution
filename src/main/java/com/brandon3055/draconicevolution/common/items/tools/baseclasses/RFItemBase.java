@@ -85,8 +85,11 @@ public class RFItemBase extends ItemDE implements IEnergyContainerItem, IConfigu
 
     @Override
     public int receiveEnergy(ItemStack container, int maxReceive, boolean simulate) {
+        if (maxReceive <= 0) return 0;
         int energy = ItemNBTHelper.getInteger(container, "Energy", 0);
-        int energyReceived = Math.min(getCapacity(container) - energy, Math.min(getMaxReceive(container), maxReceive));
+        int energyReceived = Math.max(
+                0,
+                Math.min(getCapacity(container) - energy, Math.min(getMaxReceive(container), maxReceive)));
         if (!simulate) {
             energy += energyReceived;
             ItemNBTHelper.setInteger(container, "Energy", energy);
@@ -96,11 +99,12 @@ public class RFItemBase extends ItemDE implements IEnergyContainerItem, IConfigu
 
     @Override
     public int extractEnergy(ItemStack container, int maxExtract, boolean simulate) {
+        if (maxExtract <= 0) return 0;
         if (container.getTagCompound() == null) {
             container.setTagCompound(new NBTTagCompound());
         }
         int energy = ItemNBTHelper.getInteger(container, "Energy", 0);
-        int energyExtracted = Math.min(energy, Math.min(getMaxExtract(container), maxExtract));
+        int energyExtracted = Math.max(0, Math.min(energy, Math.min(getMaxExtract(container), maxExtract)));
         if (!simulate) {
             energy -= energyExtracted;
             ItemNBTHelper.setInteger(container, "Energy", energy);
