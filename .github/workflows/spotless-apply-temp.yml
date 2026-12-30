@@ -1,0 +1,41 @@
+name: Apply Spotless formatting (temporary)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  spotless:
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout current session branch
+        uses: actions/checkout@v5
+        with:
+          ref: arena/bb3e1ff5-draconic-evolution
+          fetch-depth: 0
+      - name: Set up JDK
+        uses: actions/setup-java@v5
+        with:
+          java-version: 21
+          distribution: zulu
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          build-scan-publish: false
+      - name: Prepare workspace
+        run: |
+          chmod +x gradlew
+          ./gradlew --build-cache --info --stacktrace setupCIWorkspace
+      - name: Apply Spotless
+        run: ./gradlew --build-cache --info --stacktrace spotlessApply
+      - name: Commit formatting to current session branch
+        run: |
+          if git diff --quiet; then
+            echo "Spotless made no changes"
+            exit 0
+          fi
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git commit -am "Apply Spotless formatting"
+          git push origin HEAD:arena/bb3e1ff5-draconic-evolution
