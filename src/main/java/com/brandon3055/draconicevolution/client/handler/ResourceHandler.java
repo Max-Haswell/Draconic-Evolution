@@ -241,7 +241,9 @@ public class ResourceHandler {
             try {
                 defaultParticles = (ResourceLocation) ReflectionHelper
                         .getPrivateValue(EffectRenderer.class, null, "particleTextures", "field_110737_b");
-            } catch (Exception e) {}
+            } catch (Exception e) {
+                LogHelper.warn("Unable to access the vanilla particle texture: " + e);
+            }
         }
         if (defaultParticles != null) bindTexture(defaultParticles);
     }

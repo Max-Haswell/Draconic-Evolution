@@ -4,18 +4,14 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
-import com.brandon3055.draconicevolution.client.render.particle.ParticleEnergyBeam;
-
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
-
 /**
- * Created by Brandon on 11/02/2015.
+ * Common data describing one end of an energy link.
+ *
+ * <p>Client particle objects are deliberately kept out of this class. The
+ * energy flow is common state and can therefore be serialized on both sides.
  */
 public class LinkedEnergyDevice {
 
-    @SideOnly(Side.CLIENT)
-    public ParticleEnergyBeam beam;
     /**
      * Energy Flow to this device (range: 0D - 100D)
      */
@@ -34,13 +30,6 @@ public class LinkedEnergyDevice {
         this.zCoord = zCoord;
     }
 
-    // public LinkedEnergyDevice(int xCoord, int yCoord, int zCoord, ParticleEnergyBeam beam) {
-    // this.xCoord = xCoord;
-    // this.yCoord = yCoord;
-    // this.zCoord = zCoord;
-    // this.beam = beam;
-    // }
-
     public TileEntity getTile(World world) {
         return world.getTileEntity(xCoord, yCoord, zCoord);
     }
@@ -53,11 +42,7 @@ public class LinkedEnergyDevice {
         compound.setInteger("X_" + key, xCoord);
         compound.setInteger("Y_" + key, yCoord);
         compound.setInteger("Z_" + key, zCoord);
-        try {
-            if (beam != null) {
-                compound.setShort("Flow_" + key, (short) beam.getFlow());
-            }
-        } catch (Throwable e) {}
+        compound.setShort("Flow_" + key, (short) energyFlow);
         return this;
     }
 
@@ -66,11 +51,13 @@ public class LinkedEnergyDevice {
         yCoord = compound.getInteger("Y_" + key);
         zCoord = compound.getInteger("Z_" + key);
 
-        try {
-            if (beam != null) {
-                beam.setFlow(compound.getShort("Flow" + key));
-            }
-        } catch (Throwable e) {}
+        String flowKey = "Flow_" + key;
+        if (compound.hasKey(flowKey)) {
+            energyFlow = compound.getShort(flowKey);
+        } else {
+            // Accept the legacy unseparated key; a missing key reads as zero.
+            energyFlow = compound.getShort("Flow" + key);
+        }
         return this;
     }
 

@@ -3,7 +3,6 @@ package com.brandon3055.draconicevolution.common.blocks.machine;
 import java.util.List;
 import java.util.Random;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
@@ -25,7 +24,6 @@ import com.brandon3055.draconicevolution.common.blocks.BlockCustomDrop;
 import com.brandon3055.draconicevolution.common.lib.References;
 import com.brandon3055.draconicevolution.common.lib.Strings;
 import com.brandon3055.draconicevolution.common.tileentities.TileGenerator;
-import com.brandon3055.draconicevolution.common.tileentities.TileGrinder;
 import com.brandon3055.draconicevolution.common.utils.LogHelper;
 
 import cpw.mods.fml.common.network.internal.FMLNetworkHandler;
@@ -195,15 +193,6 @@ public class Generator extends BlockCustomDrop {
 
         if (l == 3) {
             world.setBlockMetadataWithNotify(x, y, z, 3, 2);
-        }
-    }
-
-    @Override
-    public void onNeighborBlockChange(World world, int x, int y, int z, Block block) {
-        TileEntity tile = world.getTileEntity(x, y, z);
-        if (tile instanceof TileGrinder) {
-            ((TileGrinder) tile).disabled = world.isBlockIndirectlyGettingPowered(x, y, z);
-            world.markBlockForUpdate(x, y, z);
         }
     }
 

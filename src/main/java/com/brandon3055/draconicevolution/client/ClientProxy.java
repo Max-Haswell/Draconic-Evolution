@@ -2,6 +2,9 @@ package com.brandon3055.draconicevolution.client;
 
 import static com.brandon3055.draconicevolution.integration.nei.IMCForNEI.IMCSender;
 
+import java.util.Map;
+import java.util.WeakHashMap;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.ISound;
 import net.minecraft.client.particle.EntityFX;
@@ -89,6 +92,7 @@ import com.brandon3055.draconicevolution.common.tileentities.TileParticleGenerat
 import com.brandon3055.draconicevolution.common.tileentities.TilePlacedItem;
 import com.brandon3055.draconicevolution.common.tileentities.TileTeleporterStand;
 import com.brandon3055.draconicevolution.common.tileentities.TileUpgradeModifier;
+import com.brandon3055.draconicevolution.common.tileentities.energynet.LinkedEnergyDevice;
 import com.brandon3055.draconicevolution.common.tileentities.energynet.TileEnergyRelay;
 import com.brandon3055.draconicevolution.common.tileentities.energynet.TileEnergyTransceiver;
 import com.brandon3055.draconicevolution.common.tileentities.energynet.TileWirelessEnergyTransceiver;
@@ -119,6 +123,7 @@ public final class ClientProxy extends CommonProxy {
     private KeyInputHandler keybindHandler;
     private ItemDisplayManager itemDisplay;
     private ShieldRenderHandler shieldRenderer;
+    private final Map<LinkedEnergyDevice, ParticleEnergyBeam> linkedEnergyBeams = new WeakHashMap<>();
 
     public ClientProxy() {
         FMLCommonHandler.instance().bus().register(this);
@@ -273,6 +278,19 @@ public final class ClientProxy extends CommonProxy {
             return null;
         } else {
             beam.update(powerFlow, render);
+        }
+        return beam;
+    }
+
+    public ParticleEnergyBeam linkedEnergyBeam(World worldObj, double x, double y, double z, double tx, double ty,
+            double tz, int powerFlow, boolean advanced, LinkedEnergyDevice device, boolean render, int beamType) {
+        ParticleEnergyBeam oldBeam = linkedEnergyBeams.get(device);
+        ParticleEnergyBeam beam = energyBeam(worldObj, x, y, z, tx, ty, tz, powerFlow, advanced, oldBeam, render,
+                beamType);
+        if (beam == null) {
+            linkedEnergyBeams.remove(device);
+        } else {
+            linkedEnergyBeams.put(device, beam);
         }
         return beam;
     }

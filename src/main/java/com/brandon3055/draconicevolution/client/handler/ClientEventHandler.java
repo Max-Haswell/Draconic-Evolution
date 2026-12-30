@@ -14,7 +14,6 @@ import net.minecraftforge.client.event.RenderPlayerEvent;
 
 import com.brandon3055.draconicevolution.DraconicEvolution;
 import com.brandon3055.draconicevolution.common.handler.ConfigHandler;
-import com.brandon3055.draconicevolution.common.handler.ContributorHandler;
 import com.brandon3055.draconicevolution.common.items.armor.ArmorSummary;
 import com.brandon3055.draconicevolution.common.items.armor.DraconicArmor;
 import com.brandon3055.draconicevolution.common.items.armor.WyvernArmor;
@@ -125,7 +124,7 @@ public final class ClientEventHandler {
 
     @SubscribeEvent
     public void renderPlayerEvent(RenderPlayerEvent.Specials.Post event) {
-        ContributorHandler.render(event);
+        ContributorRenderHandler.render(event);
     }
 
     @SubscribeEvent

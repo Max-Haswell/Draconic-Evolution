@@ -10,18 +10,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
-import net.minecraftforge.client.event.RenderPlayerEvent;
 
 import org.apache.commons.io.IOUtils;
-import org.lwjgl.opengl.GL11;
 
 import com.brandon3055.draconicevolution.DraconicEvolution;
-import com.brandon3055.draconicevolution.client.handler.ResourceHandler;
-import com.brandon3055.draconicevolution.client.model.special.ModelContributorWings;
 import com.brandon3055.draconicevolution.common.network.ContributorPacket;
 import com.brandon3055.draconicevolution.common.utils.LogHelper;
 import com.brandon3055.draconicevolution.common.utils.handlers.FileHandler;
@@ -39,101 +33,15 @@ public class ContributorHandler {
     public static Map<String, Contributor> contributors = new LinkedHashMap<>();
     public static boolean successfulLoad = false;
     private static DLThread thread;
-    private static final ModelContributorWings wings = new ModelContributorWings();
 
     public static void init() {
         thread = new DLThread();
         thread.start();
     }
 
-    public static void render(RenderPlayerEvent.Specials event) {
-        if (isPlayerContributor(event.entityPlayer)) {
-            Contributor contributor = contributors.get(event.entityPlayer.getCommandSenderName());
-
-            if (contributor.contributionLevel >= 1 && (contributor.contributorWingsEnabled)) renderWings(event);
-            if (contributor.contribution != null && contributor.contribution.toLowerCase().contains("patreon")
-                    && contributor.patreonBadgeEnabled)
-                renderBadge(event);
-        }
-    }
-
     public static boolean isPlayerContributor(EntityPlayer player) {
         final Contributor contributor = contributors.get(player.getCommandSenderName());
         return contributor != null && contributor.isUserValid(player);
-    }
-
-    private static void renderWings(RenderPlayerEvent event) {
-        ResourceHandler.bindResource("textures/models/ContributorWings.png");
-        GL11.glColor4f(1F, 1F, 1F, 1F);
-        wings.render(event.entityPlayer, 0F, 0F, 0F, 0F, event.partialRenderTick, 1F / 16F);
-    }
-
-    private static void renderBadge(RenderPlayerEvent event) {
-        ResourceHandler.bindResource("textures/special/PatreonBadge.png");
-        Tessellator tess = Tessellator.instance;
-        GL11.glPushMatrix();
-
-        if (event.entityPlayer.isSneaking()) {
-            GL11.glRotatef(29.0F, 1.0F, 0.0F, 0F);
-        }
-
-        double x = 0.01;
-        double y = 0.04;
-        double z = -0.13;
-        double xSize = 0.22;
-        double ySize = 0.22;
-
-        tess.startDrawingQuads();
-        tess.setColorRGBA_F(1F, 1F, 1F, 1F);
-        tess.addVertexWithUV(x, y, z, 0, 0);
-        tess.addVertexWithUV(x, y + ySize, z, 0, 1);
-        tess.addVertexWithUV(x + xSize, y + ySize, z, 1, 1);
-        tess.addVertexWithUV(x + xSize, y, z, 1, 0);
-        tess.draw();
-
-        GL11.glDepthFunc(GL11.GL_EQUAL);
-        GL11.glDisable(GL11.GL_LIGHTING);
-        ResourceHandler.bindTexture(ResourceHandler.getResourceWOP("textures/misc/enchanted_item_glint.png"));
-        GL11.glEnable(GL11.GL_BLEND);
-        GL11.glBlendFunc(GL11.GL_SRC_COLOR, GL11.GL_ONE);
-        float f11 = 0.76F;
-        GL11.glColor4f(0.9F * f11, 0.8F * f11, 0.1F * f11, 1.0F);
-        GL11.glMatrixMode(GL11.GL_TEXTURE);
-        GL11.glPushMatrix();
-
-        float f12 = 0.125F;
-        GL11.glScalef(f12, f12, f12);
-        float f13 = (float) (Minecraft.getSystemTime() % 3000L) / 3000.0F * 8.0F;
-        GL11.glTranslatef(f13, 0.0F, 0.0F);
-        GL11.glRotatef(-50.0F, 0.0F, 0.0F, 1.0F);
-
-        tess.startDrawingQuads();
-        tess.addVertexWithUV(x, y, z, 0, 0);
-        tess.addVertexWithUV(x, y + ySize, z, 0, 1);
-        tess.addVertexWithUV(x + xSize, y + ySize, z, 1, 1);
-        tess.addVertexWithUV(x + xSize, y, z, 1, 0);
-        tess.draw();
-
-        GL11.glPopMatrix();
-        GL11.glPushMatrix();
-        GL11.glScalef(f12, f12, f12);
-        f13 = (float) (Minecraft.getSystemTime() % 4873L) / 4873.0F * 8.0F;
-        GL11.glTranslatef(-f13, 0.0F, 0.0F);
-        GL11.glRotatef(10.0F, 0.0F, 0.0F, 1.0F);
-
-        tess.startDrawingQuads();
-        tess.addVertexWithUV(x, y, z, 0, 0);
-        tess.addVertexWithUV(x, y + ySize, z, 0, 1);
-        tess.addVertexWithUV(x + xSize, y + ySize, z, 1, 1);
-        tess.addVertexWithUV(x + xSize, y, z, 1, 0);
-        tess.draw();
-
-        GL11.glPopMatrix();
-        GL11.glMatrixMode(GL11.GL_MODELVIEW);
-        GL11.glDisable(GL11.GL_BLEND);
-        GL11.glEnable(GL11.GL_LIGHTING);
-        GL11.glDepthFunc(GL11.GL_LEQUAL);
-        GL11.glPopMatrix();
     }
 
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {

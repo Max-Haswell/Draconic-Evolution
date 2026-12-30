@@ -127,7 +127,7 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
 
     @SideOnly(Side.CLIENT)
     private void updateBeam(LinkedEnergyDevice device, IRemoteEnergyHandler remoteTile, int rType) {
-        device.beam = DraconicEvolution.clientProxy().energyBeam(
+        DraconicEvolution.clientProxy().linkedEnergyBeam(
                 worldObj,
                 getBeamX(),
                 getBeamY(),
@@ -137,7 +137,7 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
                 remoteTile.getBeamZ(),
                 (int) device.energyFlow,
                 getPowerTier() == 1,
-                device.beam,
+                device,
                 true,
                 rType);
     }
@@ -190,9 +190,9 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
     public void onBlockActivated(EntityPlayer player) {
         ItemStack wrench = player.getHeldItem();
 
-        if (wrench != null && wrench.getItem() == Items.stick) {
+        if (worldObj.isRemote && wrench != null && wrench.getItem() == Items.stick) {
             for (LinkedEnergyDevice ld : linkedDevices) {
-                if (ld.beam != null) LogHelper.info(ld.beam.getFlow());
+                LogHelper.info(ld.energyFlow);
             }
         }
 
