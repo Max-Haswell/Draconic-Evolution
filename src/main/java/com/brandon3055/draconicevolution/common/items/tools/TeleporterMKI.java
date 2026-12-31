@@ -108,8 +108,7 @@ public class TeleporterMKI extends ItemDE {
                     ItemNBTHelper.setString(
                             stack,
                             "DimentionName",
-                            DraconicEvolution.proxy.getMCServer().worldServerForDimension(player.dimension).provider
-                                    .getDimensionName());
+                            world.provider.getDimensionName());
                 }
                 return stack;
             } else
@@ -135,7 +134,8 @@ public class TeleporterMKI extends ItemDE {
     @Override
     public void addInformation(final ItemStack stack, final EntityPlayer player, final List list,
             final boolean extraInformation) {
-        if (!ItemNBTHelper.getBoolean(stack, "IsSet", false)) {
+        Teleporter.TeleportLocation location = getLocation(stack);
+        if (!ItemNBTHelper.getBoolean(stack, "IsSet", false) || location == null) {
             list.add(EnumChatFormatting.RED + StatCollector.translateToLocal("info.teleporterInfUnset1.txt"));
             list.add(EnumChatFormatting.WHITE + StatCollector.translateToLocal("info.teleporterInfUnset2.txt"));
             list.add(EnumChatFormatting.WHITE + StatCollector.translateToLocal("info.teleporterInfUnset3.txt"));
@@ -151,7 +151,7 @@ public class TeleporterMKI extends ItemDE {
                             + " z:"
                             + (int) ItemNBTHelper.getDouble(stack, "Z", 0)
                             + " Dim:"
-                            + getLocation(stack).getDimensionName()
+                            + location.getDimensionName()
                             + "}");
             list.add(
                     EnumChatFormatting.BLUE + String.valueOf(stack.getMaxDamage() - stack.getItemDamage() + 1)
@@ -176,11 +176,12 @@ public class TeleporterMKI extends ItemDE {
     }
 
     public Teleporter.TeleportLocation getLocation(ItemStack stack) {
-        if (!ItemNBTHelper.getBoolean(stack, "IsSet", false)) return null;
+        if (stack == null || stack.getTagCompound() == null
+                || !ItemNBTHelper.getBoolean(stack, "IsSet", false))
+            return null;
 
         Teleporter.TeleportLocation location = new Teleporter.TeleportLocation();
         location.readFromNBT(stack.getTagCompound());
-
         return location;
     }
 }

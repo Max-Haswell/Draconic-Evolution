@@ -3,6 +3,7 @@ package com.brandon3055.draconicevolution.common.network;
 import net.minecraft.client.Minecraft;
 
 import com.brandon3055.draconicevolution.common.container.ContainerDataSync;
+import com.brandon3055.draconicevolution.common.lib.References;
 import com.brandon3055.draconicevolution.common.tileentities.TileObjectSync;
 import com.brandon3055.draconicevolution.common.utils.DataUtils;
 
@@ -79,35 +80,44 @@ public class TileObjectPacket implements IMessage {
         @Override
         public IMessage onMessage(TileObjectPacket message, MessageContext ctx) {
             if (ctx.side == Side.CLIENT) {
+                if (Minecraft.getMinecraft().thePlayer == null) return null;
                 if (message.isContainerPacket) {
-                    ContainerDataSync container = Minecraft
-                            .getMinecraft().thePlayer.openContainer instanceof ContainerDataSync
-                                    ? (ContainerDataSync) Minecraft.getMinecraft().thePlayer.openContainer
-                                    : null;
-                    if (container == null) return null;
+                    ContainerDataSync container = Minecraft.getMinecraft().thePlayer.openContainer
+                                    instanceof ContainerDataSync
+                            ? (ContainerDataSync) Minecraft.getMinecraft().thePlayer.openContainer
+                            : null;
+                    if (container == null || !(message.object instanceof Integer)) return null;
                     container.receiveSyncData(message.index, (Integer) message.object);
                 } else {
-                    if (!(Minecraft.getMinecraft().theWorld
-                            .getTileEntity(message.x, message.y, message.z) instanceof TileObjectSync))
-                        return null;
-                    ((TileObjectSync) Minecraft.getMinecraft().theWorld.getTileEntity(message.x, message.y, message.z))
-                            .receiveObjectFromServer(message.index, message.object);
+                    if (Minecraft.getMinecraft().theWorld == null) return null;
+                    TileObjectSync tile = Minecraft.getMinecraft().theWorld
+                                    .getTileEntity(message.x, message.y, message.z) instanceof TileObjectSync
+                            ? (TileObjectSync) Minecraft.getMinecraft().theWorld
+                                    .getTileEntity(message.x, message.y, message.z)
+                            : null;
+                    if (tile == null) return null;
+                    tile.receiveObjectFromServer(message.index, message.object);
                 }
             } else {
+                if (message.dataType != References.INT_ID || !(message.object instanceof Integer)) return null;
                 if (message.isContainerPacket) {
-                    ContainerDataSync container = ctx
-                            .getServerHandler().playerEntity.openContainer instanceof ContainerDataSync
-                                    ? (ContainerDataSync) ctx.getServerHandler().playerEntity.openContainer
-                                    : null;
-                    if (container == null) return null;
+                    ContainerDataSync container = ctx.getServerHandler().playerEntity.openContainer
+                                    instanceof ContainerDataSync
+                            ? (ContainerDataSync) ctx.getServerHandler().playerEntity.openContainer
+                            : null;
+                    if (container == null || !container.canInteractWith(ctx.getServerHandler().playerEntity))
+                        return null;
                     container.receiveSyncData(message.index, (Integer) message.object);
                 } else {
-                    if (!(ctx.getServerHandler().playerEntity.worldObj
-                            .getTileEntity(message.x, message.y, message.z) instanceof TileObjectSync))
+                    TileObjectSync tile = ctx.getServerHandler().playerEntity.worldObj
+                                    .getTileEntity(message.x, message.y, message.z) instanceof TileObjectSync
+                            ? (TileObjectSync) ctx.getServerHandler().playerEntity.worldObj
+                                    .getTileEntity(message.x, message.y, message.z)
+                            : null;
+                    if (tile == null || ctx.getServerHandler().playerEntity.getDistanceSq(
+                            tile.xCoord + 0.5, tile.yCoord + 0.5, tile.zCoord + 0.5) > 64)
                         return null;
-                    ((TileObjectSync) ctx.getServerHandler().playerEntity.worldObj
-                            .getTileEntity(message.x, message.y, message.z))
-                                    .receiveObjectFromClient(message.index, message.object);
+                    tile.receiveObjectFromClient(message.index, message.object);
                 }
             }
             return null;

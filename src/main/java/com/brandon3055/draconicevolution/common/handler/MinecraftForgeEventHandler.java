@@ -8,7 +8,6 @@ import java.util.Random;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
-import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
@@ -51,8 +50,6 @@ import com.brandon3055.draconicevolution.common.entity.EntityDragonHeart;
 import com.brandon3055.draconicevolution.common.entity.ExtendedPlayer;
 import com.brandon3055.draconicevolution.common.items.armor.ArmorSummary;
 import com.brandon3055.draconicevolution.common.items.tools.baseclasses.MiningTool;
-import com.brandon3055.draconicevolution.common.network.MountUpdatePacket;
-import com.brandon3055.draconicevolution.common.network.SpeedRequestPacket;
 import com.brandon3055.draconicevolution.common.tileentities.TileGrinder;
 import com.brandon3055.draconicevolution.common.utils.DataUtils;
 import com.brandon3055.draconicevolution.common.utils.ItemNBTHelper;
@@ -64,8 +61,6 @@ import com.brandon3055.draconicevolution.common.world.ChaosWorldGenHandler;
 import cpw.mods.fml.common.eventhandler.EventPriority;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.relauncher.ReflectionHelper;
-import cpw.mods.fml.relauncher.Side;
-import cpw.mods.fml.relauncher.SideOnly;
 
 public class MinecraftForgeEventHandler {
 
@@ -106,27 +101,6 @@ public class MinecraftForgeEventHandler {
             }
         }
 
-        if (!event.entityLiving.worldObj.isRemote || !(event.entityLiving instanceof EntityPlayerSP)) return;
-        EntityPlayerSP player = (EntityPlayerSP) entity;
-
-        double motionX = player.motionX;
-        double motionZ = player.motionZ;
-        double motion = Math.sqrt((motionX * motionX + motionZ * motionZ));
-        double reduction = motion - maxSpeed;
-
-        if (motion > maxSpeed && (player.onGround || player.capabilities.isFlying)) {
-            player.motionX -= motionX * reduction;
-            player.motionZ -= motionZ * reduction;
-        }
-
-        if (speedNeedsUpdating) {
-            if (ticksSinceRequest == 0) {
-                DraconicEvolution.network.sendToServer(new SpeedRequestPacket());
-                LogHelper.info("Requesting speed packet from server");
-            }
-            ticksSinceRequest++;
-            if (ticksSinceRequest > 500) ticksSinceRequest = 0;
-        }
     }
 
     @SubscribeEvent
@@ -364,15 +338,6 @@ public class MinecraftForgeEventHandler {
             }
 
             if (flag) player.addPotionEffect(new PotionEffect(2, 500, 3));
-        }
-    }
-
-    @SideOnly(Side.CLIENT)
-    @SubscribeEvent
-    public void joinWorld(EntityJoinWorldEvent event) {
-        if (event.entity instanceof EntityPlayerSP) {
-            speedNeedsUpdating = true;
-            DraconicEvolution.network.sendToServer(new MountUpdatePacket(0));
         }
     }
 

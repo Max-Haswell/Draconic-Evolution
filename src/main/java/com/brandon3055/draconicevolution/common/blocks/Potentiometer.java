@@ -74,7 +74,7 @@ public class Potentiometer extends BlockDE {
     @Override
     public IIcon getIcon(IBlockAccess world, int x, int y, int z, int meta) {
         TileEntity tile = world.getTileEntity(x, y, z);
-        if (tile != null && tile instanceof TilePotentiometer) return icons[((TilePotentiometer) tile).power];
+        if (tile instanceof TilePotentiometer potentiometer) return icons[potentiometer.getPower()];
         else return null;
     }
 
@@ -259,14 +259,14 @@ public class Potentiometer extends BlockDE {
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float p_149727_7_,
             float p_149727_8_, float p_149727_9_) {
-        TilePotentiometer tile = (TilePotentiometer) world.getTileEntity(x, y, z);
+        TileEntity tile = world.getTileEntity(x, y, z);
 
-        if (tile != null && tile instanceof TilePotentiometer) {
-            if (!player.isSneaking()) ((TilePotentiometer) tile).increasePower();
-            else((TilePotentiometer) tile).decreasePower();
+        if (tile instanceof TilePotentiometer potentiometer) {
+            if (!player.isSneaking()) potentiometer.increasePower();
+            else potentiometer.decreasePower();
 
             if (world.isRemote)
-                player.addChatMessage(new ChatComponentText(String.valueOf(((TilePotentiometer) tile).power)));
+                player.addChatMessage(new ChatComponentText(String.valueOf(potentiometer.getPower())));
             world.markBlockRangeForRenderUpdate(x, y, z, x, y, z);
         } else System.out.println("Invalid tile");
         return true;
@@ -275,14 +275,14 @@ public class Potentiometer extends BlockDE {
     @Override
     public int isProvidingWeakPower(IBlockAccess world, int x, int y, int z, int side) {
         TileEntity tile = world.getTileEntity(x, y, z);
-        if (tile != null && tile instanceof TilePotentiometer) return ((TilePotentiometer) tile).power;
+        if (tile instanceof TilePotentiometer potentiometer) return potentiometer.getPower();
         else return 0;
     }
 
     @Override
     public int isProvidingStrongPower(IBlockAccess world, int x, int y, int z, int side) {
         TileEntity tile = world.getTileEntity(x, y, z);
-        if (tile != null && tile instanceof TilePotentiometer) return ((TilePotentiometer) tile).power;
+        if (tile instanceof TilePotentiometer potentiometer) return potentiometer.getPower();
         else return 0;
     }
 }

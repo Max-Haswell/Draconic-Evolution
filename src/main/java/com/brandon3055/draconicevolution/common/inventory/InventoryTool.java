@@ -29,16 +29,23 @@ public class InventoryTool implements IInventory {
         this.inventoryItem = stack;
         this.player = player;
         if (stack != null && stack.getItem() instanceof IInventoryTool) {
-            this.size = ((IInventoryTool) stack.getItem()).getInventorySlots();
-            readFromNBT(ItemNBTHelper.getCompound(stack));
+            this.size = Math.max(0, ((IInventoryTool) stack.getItem()).getInventorySlots());
         }
         this.inventoryStacks = new ItemStack[size + 5];
+        if (stack != null && stack.getItem() instanceof IInventoryTool) {
+            readFromNBT(ItemNBTHelper.getCompound(stack));
+        }
     }
 
     public void setAndReadFromStack(ItemStack stack, int slot) {
         this.slot = slot;
         this.inventoryItem = stack;
-        this.size = ((IInventoryTool) stack.getItem()).getInventorySlots();
+        if (stack == null || !(stack.getItem() instanceof IInventoryTool)) {
+            this.size = 0;
+            this.inventoryStacks = new ItemStack[5];
+            return;
+        }
+        this.size = Math.max(0, ((IInventoryTool) stack.getItem()).getInventorySlots());
         this.inventoryStacks = new ItemStack[size + 5];
         readFromNBT(ItemNBTHelper.getCompound(inventoryItem));
     }
@@ -124,7 +131,7 @@ public class InventoryTool implements IInventory {
             LogHelper.error("[InventoryItem] storage item == null This is not a good thing...");
         }
 
-        container.detectAndSendChanges();
+        if (container != null) container.detectAndSendChanges();
     }
 
     @Override
@@ -133,8 +140,8 @@ public class InventoryTool implements IInventory {
     }
 
     private ItemStack getItem() {
-        if (slot != -1 && player.inventory.getStackInSlot(slot) != null
-                && inventoryItem != null
+        if (player != null && slot >= 0 && slot < player.inventory.getSizeInventory() && inventoryItem != null
+                && player.inventory.getStackInSlot(slot) != null
                 && player.inventory.getStackInSlot(slot).getItem() == inventoryItem.getItem()) {
             return player.inventory.getStackInSlot(slot);
         } else {
@@ -155,6 +162,7 @@ public class InventoryTool implements IInventory {
     }
 
     public void writeToNBT(NBTTagCompound compound) {
+        if (compound == null) return;
         NBTTagCompound[] tag = new NBTTagCompound[size];
         NBTTagList enchList = new NBTTagList();
 
@@ -170,38 +178,31 @@ public class InventoryTool implements IInventory {
             } else if (inventoryStacks[i] != null) {
                 if (inventoryStacks[i].getTagCompound() == null) inventoryStacks[i] = null;
                 else {
-                    enchList.appendTag(
-                            inventoryStacks[i].getTagCompound().getTagList("StoredEnchantments", 10)
-                                    .getCompoundTagAt(0));
+                    NBTTagList storedEnchantments = inventoryStacks[i].getTagCompound()
+                            .getTagList("StoredEnchantments", 10);
+                    if (storedEnchantments.tagCount() > 0 && storedEnchantments.func_150303_d() == 10) {
+                        enchList.appendTag(storedEnchantments.getCompoundTagAt(0));
+                    }
                 }
             }
-            compound.setTag("ench", enchList);
         }
 
-        // for (int i = size; i < getSizeInventory(); i++)
-        // {
-        // if (inventoryStacks[i] != null && inventoryStacks[i].getItem() == Items.enchanted_book &&
-        // inventoryStacks[i].hasTagCompound() && inventoryStacks[i].getTagCompound().hasKey("StoredEnchantments"))
-        // {
-        // NBTTagList enchants = inventoryStacks[i].getTagCompound().getTagList("StoredEnchantments", 10);
-        // compound.setTag("ench", enchants);
-        // }
-        // }
-
-        if (compound.hasKey("ench") && compound.getTagList("ench", 10).tagCount() == 0) compound.removeTag("ench");
+        if (enchList.tagCount() > 0) compound.setTag("ench", enchList);
+        else compound.removeTag("ench");
     }
 
     public void readFromNBT(NBTTagCompound compound) {
+        if (compound == null) return;
         NBTTagCompound[] tag = new NBTTagCompound[size];
-        NBTTagList enchList = null;
-        if (compound.hasKey("ench")) enchList = compound.getTagList("ench", 10);
+        NBTTagList enchList = compound.getTagList("ench", 10);
+        if (enchList.tagCount() > 0 && enchList.func_150303_d() != 10) enchList = new NBTTagList();
 
         for (int i = 0; i < getSizeInventory(); i++) {
             inventoryStacks[i] = null;
             if (i < size) {
                 tag[i] = compound.getCompoundTag("Item" + i);
                 inventoryStacks[i] = ItemStack.loadItemStackFromNBT(tag[i]);
-            } else if (enchList != null && enchList.tagCount() > i - size) {
+            } else if (enchList.tagCount() > i - size) {
                 inventoryStacks[i] = new ItemStack(Items.enchanted_book);
                 inventoryStacks[i].setTagCompound(new NBTTagCompound());
                 NBTTagList list = new NBTTagList();
@@ -209,23 +210,6 @@ public class InventoryTool implements IInventory {
                 inventoryStacks[i].getTagCompound().setTag("StoredEnchantments", list);
             }
         }
-
-        // if (compound.hasKey("ench"))
-        // {
-        // NBTTagList enchants = compound.getTagList("ench", 10);
-        // for (int i = size; i < getSizeInventory(); i++)
-        // {
-        // if (!enchants.getCompoundTagAt(i - size).hasNoTags())
-        // {
-        // inventoryStacks[i] = new ItemStack(Items.enchanted_book);
-        // NBTTagCompound compound1 = new NBTTagCompound();
-        // NBTTagList list = new NBTTagList();
-        // list.appendTag(enchants.getCompoundTagAt(i - size));
-        // compound1.setTag("StoredEnchantments", list);
-        // inventoryStacks[i].setTagCompound(compound1);
-        // }
-        // }
-        // }
 
         if (compound.hasKey("ench") && compound.getTagList("ench", 10).tagCount() == 0) compound.removeTag("ench");
     }

@@ -26,7 +26,7 @@ public class Teleporter {
         protected int dimension;
         protected float pitch;
         protected float yaw;
-        protected String name;
+        protected String name = "";
         protected String dimentionName = "";
         protected boolean writeProtected = false;
 
@@ -89,7 +89,7 @@ public class Teleporter {
         }
 
         public String getName() {
-            return name;
+            return name == null ? "" : name;
         }
 
         public boolean getWriteProtected() {
@@ -121,7 +121,7 @@ public class Teleporter {
         }
 
         public void setName(String s) {
-            name = s;
+            name = s == null ? "" : s;
         }
 
         public void setWriteProtected(boolean b) {
@@ -135,7 +135,7 @@ public class Teleporter {
             compound.setInteger("Dimension", dimension);
             compound.setFloat("Pitch", pitch);
             compound.setFloat("Yaw", yaw);
-            compound.setString("Name", name);
+            compound.setString("Name", getName());
             compound.setString("DimentionName", dimentionName);
             compound.setBoolean("WP", writeProtected);
         }
@@ -153,6 +153,7 @@ public class Teleporter {
         }
 
         public void sendEntityToCoords(Entity entity) {
+            if (entity == null) return;
             entity.worldObj.playSoundEffect(
                     entity.posX,
                     entity.posY,
@@ -179,7 +180,7 @@ public class Teleporter {
 
     @SuppressWarnings("unchecked")
     private static Entity teleportEntity(Entity entity, TeleportLocation destination) {
-        if (entity == null || entity.worldObj.isRemote) return entity;
+        if (entity == null || destination == null || entity.worldObj.isRemote) return entity;
 
         World startWorld = entity.worldObj;
         World destinationWorld = DraconicEvolution.proxy.getMCServer().worldServerForDimension(destination.dimension);

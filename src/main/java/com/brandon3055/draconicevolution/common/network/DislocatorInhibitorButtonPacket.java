@@ -37,7 +37,8 @@ public class DislocatorInhibitorButtonPacket implements IMessage {
         @Override
         public IMessage onMessage(DislocatorInhibitorButtonPacket message, MessageContext ctx) {
             if (!(ctx
-                    .getServerHandler().playerEntity.openContainer instanceof ContainerDislocatorInhibitor container)) {
+                    .getServerHandler().playerEntity.openContainer instanceof ContainerDislocatorInhibitor container)
+                    || !container.canInteractWith(ctx.getServerHandler().playerEntity)) {
                 return null;
             }
             TileDislocatorInhibitor tile = container.getTileEntity();

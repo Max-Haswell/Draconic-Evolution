@@ -5,6 +5,7 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 
+import com.brandon3055.draconicevolution.common.container.ContainerAdvTool;
 import com.brandon3055.draconicevolution.common.utils.DataUtils;
 import com.brandon3055.draconicevolution.common.utils.IConfigurableItem;
 import com.brandon3055.draconicevolution.common.utils.ItemConfigField;
@@ -66,7 +67,11 @@ public class ItemConfigPacket implements IMessage {
         public IMessage onMessage(ItemConfigPacket message, MessageContext ctx) {
             EntityPlayer player = ctx.getServerHandler().playerEntity;
 
-            if (message.slot >= player.inventory.getSizeInventory() || message.slot < 0) return null;
+            if (!(player.openContainer instanceof ContainerAdvTool container)
+                    || !container.canInteractWith(player) || container.inventoryItemSlot != message.slot
+                    || message.slot >= player.inventory.getSizeInventory() || message.slot < 0
+                    || message.name == null || message.name.length() > 40)
+                return null;
 
             ItemStack stack = player.inventory.getStackInSlot(message.slot);
 

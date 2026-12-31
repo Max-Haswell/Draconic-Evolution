@@ -10,7 +10,12 @@ public class TilePotentiometer extends TileEntity {
 
     public int power = 0;
 
+    public int getPower() {
+        return Math.max(0, Math.min(15, power));
+    }
+
     public void increasePower() {
+        power = getPower();
         if (power < 15) {
             power++;
             worldObj.playSound(xCoord, yCoord, zCoord, "random.click", 1, 0.5F + ((float) power / 15F), false);
@@ -20,6 +25,7 @@ public class TilePotentiometer extends TileEntity {
     }
 
     public void decreasePower() {
+        power = getPower();
         if (power > 0) {
             power--;
             worldObj.playSound(xCoord, yCoord, zCoord, "random.click", 1, 0.5F + ((float) power / 15F), false);
@@ -93,7 +99,7 @@ public class TilePotentiometer extends TileEntity {
     @Override
     public void readFromNBT(NBTTagCompound compound) {
         super.readFromNBT(compound);
-        power = compound.getInteger("Power");
+        power = Math.max(0, Math.min(15, compound.getInteger("Power")));
     }
 
     @Override

@@ -218,6 +218,9 @@ public class TileDislocatorReceptacle extends TileEntity implements IInventory {
         if (compound.hasKey("HasStructure")) {
             structure = new PortalHelper.PortalStructure();
             structure.readFromNBT(compound);
+            if (!structure.isValid()) structure = null;
+        } else {
+            structure = null;
         }
         super.readFromNBT(compound);
     }

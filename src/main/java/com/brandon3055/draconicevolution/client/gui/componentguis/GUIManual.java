@@ -80,12 +80,15 @@ public class GUIManual extends GUIScrollingBase implements GuiYesNoCallback {
     @Override
     public void initGui() {
         super.initGui();
-        loadPages();
+        String currentLang = Minecraft.getMinecraft()
+                .getLanguageManager()
+                .getCurrentLanguage()
+                .getLanguageCode();
+        if (!currentLang.equals(lang) || pageList.isEmpty()) loadPages();
         if (previousScale == -1) adjustGuiScale();
 
-        if (!Minecraft.getMinecraft().getLanguageManager().getCurrentLanguage().getLanguageCode().equals(lang))
-            loadPages();
-
+        collection = assembleComponents();
+        collection.setWorldAndResolution(mc, width, height);
         LogHelper.info(ContributorHandler.contributors);
     }
 
@@ -128,7 +131,8 @@ public class GUIManual extends GUIScrollingBase implements GuiYesNoCallback {
     @Override
     public void onGuiClosed() {
         super.onGuiClosed();
-        mc.gameSettings.guiScale = previousScale;
+        if (previousScale >= 0) mc.gameSettings.guiScale = previousScale;
+        previousScale = -1;
     }
 
     public static final String GR_BACKGROUND = "BACKGROUND";
@@ -139,6 +143,9 @@ public class GUIManual extends GUIScrollingBase implements GuiYesNoCallback {
 
     @Override
     protected ComponentCollection assembleComponents() {
+        pageLength = 0;
+        scrollOffset = 0;
+        scrollLimit = 0;
         collection = new ComponentCollection(0, 0, xSize, ySize, this);
 
         collection.addComponent(
@@ -368,6 +375,8 @@ public class GUIManual extends GUIScrollingBase implements GuiYesNoCallback {
     }
 
     public static void loadPages() {
+        List<ManualPage> loadedPages = new ArrayList<ManualPage>();
+        List<String> loadedImages = new ArrayList<String>();
         lang = Minecraft.getMinecraft().getLanguageManager().getCurrentLanguage().getLanguageCode();
 
         ResourceLocation rsLocation = new ResourceLocation(
@@ -401,11 +410,9 @@ public class GUIManual extends GUIScrollingBase implements GuiYesNoCallback {
         try {
             File manualJSON = new File(ResourceHandler.getConfigFolder(), "manual.json");
 
-            InputStream is = resource.getInputStream();
-            OutputStream os = new FileOutputStream(manualJSON);
-            IOUtils.copy(is, os);
-            is.close();
-            os.close();
+            try (InputStream is = resource.getInputStream(); OutputStream os = new FileOutputStream(manualJSON)) {
+                IOUtils.copy(is, os);
+            }
 
             JsonReader reader = new JsonReader(new InputStreamReader(new FileInputStream(manualJSON), "utf-8"));
 
@@ -450,7 +457,7 @@ public class GUIManual extends GUIScrollingBase implements GuiYesNoCallback {
                     while (reader.hasNext()) {
                         String url = reader.nextString();
                         images.add(url);
-                        if (!imageURLs.contains(url)) imageURLs.add(url);
+                        if (!loadedImages.contains(url)) loadedImages.add(url);
                     }
                     reader.endArray();
                 } else {
@@ -473,7 +480,7 @@ public class GUIManual extends GUIScrollingBase implements GuiYesNoCallback {
                 }
                 reader.endObject();
 
-                if (isValidPage(name)) pageList.add(
+                if (isValidPage(name)) loadedPages.add(
                         new ManualPage(
                                 name,
                                 images.toArray(new String[images.size()]),
@@ -483,6 +490,8 @@ public class GUIManual extends GUIScrollingBase implements GuiYesNoCallback {
             }
             reader.endArray();
             reader.close();
+            pageList = loadedPages;
+            imageURLs = loadedImages;
         } catch (FileNotFoundException e) {
             e.printStackTrace();
         } catch (IOException e) {

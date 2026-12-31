@@ -28,6 +28,7 @@ import com.brandon3055.draconicevolution.DraconicEvolution;
 import com.brandon3055.draconicevolution.common.handler.ConfigHandler;
 import com.brandon3055.draconicevolution.common.tileentities.TileChaosShard;
 import com.brandon3055.draconicevolution.common.utils.DamageSourceChaos;
+import com.brandon3055.draconicevolution.common.utils.LogHelper;
 import com.brandon3055.draconicevolution.common.utils.Utils;
 
 /**
@@ -1386,7 +1387,15 @@ public class EntityChaosGuardian extends EntityDragon { // summon DraconicEvolut
         homeX = compound.getInteger("HomeXCoord");
         homeY = compound.getInteger("HomeYCoord");
         homeZ = compound.getInteger("HomeZCoord");
-        if (compound.hasKey("Behaviour")) behaviour = EnumBehaviour.valueOf(compound.getString("Behaviour"));
+        if (compound.hasKey("Behaviour")) {
+            String behaviourName = compound.getString("Behaviour");
+            try {
+                behaviour = EnumBehaviour.valueOf(behaviourName);
+            } catch (IllegalArgumentException e) {
+                behaviour = EnumBehaviour.ROAMING;
+                LogHelper.warn("Unknown Chaos Guardian behaviour in NBT: " + behaviourName);
+            }
+        }
         homeSet = compound.getBoolean("HomeSet");
         targetX = homeX;
         targetZ = homeZ;

@@ -3,17 +3,22 @@ package com.brandon3055.draconicevolution.client.handler;
 import java.util.Random;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.EntityPlayerSP;
 import net.minecraft.client.model.ModelBiped;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.IAttributeInstance;
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemArmor;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.client.event.FOVUpdateEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
+import net.minecraftforge.event.entity.living.LivingEvent;
 
 import com.brandon3055.draconicevolution.DraconicEvolution;
 import com.brandon3055.draconicevolution.common.handler.ConfigHandler;
+import com.brandon3055.draconicevolution.common.handler.MinecraftForgeEventHandler;
 import com.brandon3055.draconicevolution.common.items.armor.ArmorSummary;
 import com.brandon3055.draconicevolution.common.items.armor.DraconicArmor;
 import com.brandon3055.draconicevolution.common.items.armor.WyvernArmor;
@@ -21,6 +26,7 @@ import com.brandon3055.draconicevolution.common.items.weapons.BowHandler;
 import com.brandon3055.draconicevolution.common.items.weapons.DraconicBow;
 import com.brandon3055.draconicevolution.common.items.weapons.WyvernBow;
 import com.brandon3055.draconicevolution.common.network.MountUpdatePacket;
+import com.brandon3055.draconicevolution.common.network.SpeedRequestPacket;
 import com.brandon3055.draconicevolution.common.utils.LogHelper;
 
 import cpw.mods.fml.common.eventhandler.EventPriority;
@@ -60,6 +66,42 @@ public final class ClientEventHandler {
             searchForPlayerMount();
         }
 
+    }
+
+    @SubscribeEvent
+    public void onLivingUpdate(LivingEvent.LivingUpdateEvent event) {
+        if (event.entityLiving != Minecraft.getMinecraft().thePlayer) return;
+        EntityPlayer player = (EntityPlayer) event.entityLiving;
+
+        double motionX = player.motionX;
+        double motionZ = player.motionZ;
+        double motion = Math.sqrt(motionX * motionX + motionZ * motionZ);
+        double maxSpeed = MinecraftForgeEventHandler.maxSpeed;
+
+        if (motion > maxSpeed && maxSpeed >= 0 && (player.onGround || player.capabilities.isFlying)) {
+            double reduction = motion - maxSpeed;
+            player.motionX -= motionX * reduction;
+            player.motionZ -= motionZ * reduction;
+        }
+
+        if (MinecraftForgeEventHandler.speedNeedsUpdating) {
+            if (MinecraftForgeEventHandler.ticksSinceRequest == 0) {
+                DraconicEvolution.network.sendToServer(new SpeedRequestPacket());
+                LogHelper.info("Requesting speed packet from server");
+            }
+            MinecraftForgeEventHandler.ticksSinceRequest++;
+            if (MinecraftForgeEventHandler.ticksSinceRequest > 500) {
+                MinecraftForgeEventHandler.ticksSinceRequest = 0;
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public void joinWorld(EntityJoinWorldEvent event) {
+        if (event.entity instanceof EntityPlayerSP) {
+            MinecraftForgeEventHandler.speedNeedsUpdating = true;
+            DraconicEvolution.network.sendToServer(new MountUpdatePacket(0));
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)

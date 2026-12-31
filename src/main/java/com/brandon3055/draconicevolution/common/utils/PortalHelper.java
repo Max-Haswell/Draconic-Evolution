@@ -105,7 +105,15 @@ public class PortalHelper {
             this.plane = plane;
         }
 
+        public boolean isValid() {
+            return xSize > 0 && xSize <= MAXIMUM_PORTAL_SIZE && ySize > 0 && ySize <= MAXIMUM_PORTAL_SIZE
+                    && yOffset > 0 && yOffset <= ySize && startDir != null && plane != null
+                    && startDir != ForgeDirection.UNKNOWN && plane != ForgeDirection.UNKNOWN
+                    && startDir != plane && startDir != plane.getOpposite();
+        }
+
         public boolean checkFrameIsValid(World world, int x, int y, int z) {
+            if (!isValid()) return false;
             for (int xDistance = 1; xDistance <= xSize; xDistance++) {
                 if (isFrameMissing(world, x, y, z, xDistance, -yOffset)
                         || isFrameMissing(world, x, y, z, xDistance, ySize - yOffset + 1)) {
@@ -130,6 +138,7 @@ public class PortalHelper {
 
         public boolean scanPortal(World world, int x, int y, int z, boolean setPortalBlocks,
                 boolean checkPortalBlocks) {
+            if (!isValid()) return false;
             TileEntity tile = world.getTileEntity(x, y, z);
             if (!(tile instanceof TileDislocatorReceptacle receptacle)) {
                 return false;
@@ -171,6 +180,7 @@ public class PortalHelper {
         }
 
         public void writeToNBT(NBTTagCompound compound) {
+            if (!isValid()) return;
             compound.setInteger("XSize", xSize);
             compound.setInteger("YSize", ySize);
             compound.setInteger("YOffset", yOffset);
@@ -182,8 +192,17 @@ public class PortalHelper {
             xSize = compound.getInteger("XSize");
             ySize = compound.getInteger("YSize");
             yOffset = compound.getInteger("YOffset");
-            startDir = ForgeDirection.valueOf(compound.getString("StartDir"));
-            plane = ForgeDirection.valueOf(compound.getString("Plane"));
+            startDir = readDirection(compound.getString("StartDir"));
+            plane = readDirection(compound.getString("Plane"));
+        }
+
+        private static ForgeDirection readDirection(String name) {
+            if (name == null) return ForgeDirection.UNKNOWN;
+            try {
+                return ForgeDirection.valueOf(name);
+            } catch (IllegalArgumentException e) {
+                return ForgeDirection.UNKNOWN;
+            }
         }
     }
 }

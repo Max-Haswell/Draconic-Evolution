@@ -37,16 +37,15 @@ public class PlayerDetectorStringPacket implements IMessage {
 
         @Override
         public IMessage onMessage(PlayerDetectorStringPacket message, MessageContext ctx) {
-            if (!(ctx.getServerHandler().playerEntity.openContainer instanceof ContainerPlayerDetector container)) {
+            if (!(ctx.getServerHandler().playerEntity.openContainer instanceof ContainerPlayerDetector container)
+                    || !container.canInteractWith(ctx.getServerHandler().playerEntity)) {
                 return null;
             }
             TilePlayerDetectorAdvanced detector = container.getDetector();
-            if (detector == null) {
+            if (detector == null || message.index < 0 || message.index >= detector.names.length
+                    || message.name == null || message.name.length() > 40)
                 return null;
-            }
-            detector.names[message.index] = message.name;
-            ctx.getServerHandler().playerEntity.worldObj
-                    .markBlockForUpdate(detector.xCoord, detector.yCoord, detector.zCoord);
+            detector.setName(message.index, message.name);
             return null;
         }
     }

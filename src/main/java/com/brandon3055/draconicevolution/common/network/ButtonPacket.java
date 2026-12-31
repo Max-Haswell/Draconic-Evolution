@@ -56,12 +56,16 @@ public class ButtonPacket implements IMessage {
 
         @Override
         public IMessage onMessage(ButtonPacket message, MessageContext ctx) {
+            if (ctx.getServerHandler().playerEntity.openContainer != null
+                    && !ctx.getServerHandler().playerEntity.openContainer
+                            .canInteractWith(ctx.getServerHandler().playerEntity))
+                return null;
             switch (message.buttonId) {
                 case ID_WEATHERCONTROLLER: {
                     Container container = ctx.getServerHandler().playerEntity.openContainer;
                     if (container != null && container instanceof ContainerWeatherController) {
                         TileWeatherController tileWC = ((ContainerWeatherController) container).getTileWC();
-                        tileWC.reciveButtonEvent(message.buttonId);
+                        if (tileWC != null) tileWC.reciveButtonEvent(message.buttonId);
                     }
                     break;
                 }
@@ -69,7 +73,7 @@ public class ButtonPacket implements IMessage {
                     Container container = ctx.getServerHandler().playerEntity.openContainer;
                     if (container != null && container instanceof ContainerDissEnchanter) {
                         TileDissEnchanter tile = ((ContainerDissEnchanter) container).getTile();
-                        tile.buttonClick(ctx.getServerHandler().playerEntity);
+                        if (tile != null) tile.buttonClick(ctx.getServerHandler().playerEntity);
                     }
                     break;
                 }
@@ -77,7 +81,7 @@ public class ButtonPacket implements IMessage {
                     Container container = ctx.getServerHandler().playerEntity.openContainer;
                     if (container != null && container instanceof ContainerDraconiumChest) {
                         TileDraconiumChest tile = ((ContainerDraconiumChest) container).getTile();
-                        tile.setAutoFeed(0);
+                        if (tile != null) tile.setAutoFeed(0);
                     }
                     break;
                 }
@@ -85,7 +89,7 @@ public class ButtonPacket implements IMessage {
                     Container container = ctx.getServerHandler().playerEntity.openContainer;
                     if (container != null && container instanceof ContainerDraconiumChest) {
                         TileDraconiumChest tile = ((ContainerDraconiumChest) container).getTile();
-                        tile.setAutoFeed(1);
+                        if (tile != null) tile.setAutoFeed(1);
                     }
                     break;
                 }
@@ -93,7 +97,7 @@ public class ButtonPacket implements IMessage {
                     Container container = ctx.getServerHandler().playerEntity.openContainer;
                     if (container != null && container instanceof ContainerDraconiumChest) {
                         TileDraconiumChest tile = ((ContainerDraconiumChest) container).getTile();
-                        tile.setAutoFeed(2);
+                        if (tile != null) tile.setAutoFeed(2);
                     }
                     break;
                 }
@@ -101,7 +105,7 @@ public class ButtonPacket implements IMessage {
                     Container container = ctx.getServerHandler().playerEntity.openContainer;
                     if (container != null && container instanceof ContainerDraconiumChest) {
                         TileDraconiumChest tile = ((ContainerDraconiumChest) container).getTile();
-                        tile.setAutoFeed(3);
+                        if (tile != null) tile.setAutoFeed(3);
                     }
                     break;
                 }
@@ -109,7 +113,7 @@ public class ButtonPacket implements IMessage {
                     Container container = ctx.getServerHandler().playerEntity.openContainer;
                     if (container != null && container instanceof ContainerDraconiumChest) {
                         TileDraconiumChest tile = ((ContainerDraconiumChest) container).getTile();
-                        tile.lockOutputSlots = !tile.lockOutputSlots;
+                        if (tile != null) tile.lockOutputSlots = !tile.lockOutputSlots;
                     }
                     break;
                 }

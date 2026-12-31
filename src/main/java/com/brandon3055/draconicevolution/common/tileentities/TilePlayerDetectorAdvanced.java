@@ -89,6 +89,21 @@ public class TilePlayerDetectorAdvanced extends TileEntity implements IInventory
         return shouldOutput;
     }
 
+    public int getRange() {
+        return range;
+    }
+
+    public void setRange(int value) {
+        range = Math.max(MINIMUM_RANGE, Math.min(MAXIMUM_RANGE, value));
+        updateBlocks();
+    }
+
+    public void setName(int index, String name) {
+        if (index < 0 || index >= names.length) return;
+        names[index] = name == null ? "" : name;
+        updateBlocks();
+    }
+
     public void setShouldOutput(boolean shouldOutputSignal) {
         shouldOutput = shouldOutputSignal;
         updateBlocks();
@@ -113,7 +128,7 @@ public class TilePlayerDetectorAdvanced extends TileEntity implements IInventory
         }
 
         for (String listedName : names) {
-            if (listedName.equals(name)) {
+            if (listedName != null && listedName.equals(name)) {
                 return true;
             }
         }
@@ -254,10 +269,13 @@ public class TilePlayerDetectorAdvanced extends TileEntity implements IInventory
             items[i] = ItemStack.loadItemStackFromNBT(tag[i]);
         }
 
-        for (int i = 0; i < names.length; i++) names[i] = compound.getString("Name_" + i);
+        for (int i = 0; i < names.length; i++) {
+            String name = compound.getString("Name_" + i);
+            names[i] = name == null ? "" : name;
+        }
 
         isInWhiteListMode = compound.getBoolean("WhiteList");
-        range = compound.getInteger("Range");
+        range = Math.max(MINIMUM_RANGE, Math.min(MAXIMUM_RANGE, compound.getInteger("Range")));
         shouldOutput = compound.getBoolean("Output");
         isOutputInverted = compound.getBoolean("OutputInverted");
 

@@ -142,6 +142,7 @@ public class ContainerAdvTool extends ContainerDataSync {
     }
 
     public void updateInventoryStack(int slot) {
+        if (slot < 0 || slot >= player.inventory.getSizeInventory()) return;
         this.inventoryItemSlot = slot;
         if (player.worldObj.isRemote) {
             sendObjectToServer(null, 0, slot);
@@ -192,16 +193,17 @@ public class ContainerAdvTool extends ContainerDataSync {
         public boolean isItemValid(ItemStack stack) {
             if (stack == null || stack.getItem() != Items.enchanted_book || !stack.hasTagCompound()) return false;
             NBTTagList list = stack.getTagCompound().getTagList("StoredEnchantments", 10);
-            if (list.tagCount() != 1) return false;
-            Enchantment enchant = Enchantment.enchantmentsList[list.getCompoundTagAt(0).getInteger("id")];
+            if (list.tagCount() != 1 || list.func_150303_d() != 10) return false;
+            int enchantmentId = list.getCompoundTagAt(0).getInteger("id");
+            if (enchantmentId < 0 || enchantmentId >= Enchantment.enchantmentsList.length) return false;
+            Enchantment enchant = Enchantment.enchantmentsList[enchantmentId];
+            if (enchant == null) return false;
             if (inventoryTool.inventoryItem == null
                     || !(inventoryTool.inventoryItem.getItem() instanceof IInventoryTool)
                     || (!((IInventoryTool) inventoryTool.inventoryItem.getItem()).isEnchantValid(enchant)
                             && enchant.type != EnumEnchantmentType.all))
                 return false;
-            if (EnchantmentHelper.getEnchantments(inventoryTool.inventoryItem)
-                    .containsKey(list.getCompoundTagAt(0).getInteger("id")))
-                return false;
+            if (EnchantmentHelper.getEnchantments(inventoryTool.inventoryItem).containsKey(enchantmentId)) return false;
             return super.isItemValid(stack);
         }
     }

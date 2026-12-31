@@ -313,6 +313,45 @@ public class TileParticleGenerator extends TileEntity implements IDEPeripheral {
         beamYaw = compound.getFloat("beam_yaw");
         beamLength = compound.getFloat("beam_length");
         beamRotation = compound.getFloat("beam_rotation");
+        sanitize();
+    }
+
+    private void sanitize() {
+        red = limit(red, 0, 255);
+        green = limit(green, 0, 255);
+        blue = limit(blue, 0, 255);
+        randomRed = limit(randomRed, 0, 255);
+        randomGreen = limit(randomGreen, 0, 255);
+        randomBlue = limit(randomBlue, 0, 255);
+        motionX = (float) limit(motionX, -5D, 5D);
+        motionY = (float) limit(motionY, -5D, 5D);
+        motionZ = (float) limit(motionZ, -5D, 5D);
+        randomMotionX = (float) limit(randomMotionX, -5D, 5D);
+        randomMotionY = (float) limit(randomMotionY, -5D, 5D);
+        randomMotionZ = (float) limit(randomMotionZ, -5D, 5D);
+        scale = (float) limit(scale, 0.01D, 50D);
+        randomScale = (float) limit(randomScale, 0D, 50D);
+        life = limit(life, 0, 1000);
+        randomLife = limit(randomLife, 0, 1000);
+        spawnX = (float) limit(spawnX, -50D, 50D);
+        spawnY = (float) limit(spawnY, -50D, 50D);
+        spawnZ = (float) limit(spawnZ, -50D, 50D);
+        randomSpawnX = (float) limit(randomSpawnX, -50D, 50D);
+        randomSpawnY = (float) limit(randomSpawnY, -50D, 50D);
+        randomSpawnZ = (float) limit(randomSpawnZ, -50D, 50D);
+        page = page == 1 || page == 2 || page == 3 || page == 10 ? page : 1;
+        spawnRate = limit(spawnRate, 1, 200);
+        fade = limit(fade, 0, 100);
+        selectedParticle = limit(selectedParticle, 1, MAXIMUM_PARTICLE_INDEX);
+        gravity = (float) limit(gravity, -5D, 5D);
+        beamRed = limit(beamRed, 0, 255);
+        beamGreen = limit(beamGreen, 0, 255);
+        beamBlue = limit(beamBlue, 0, 255);
+        beamScale = (float) limit(beamScale, 0D, 5D);
+        beamPitch = (float) limit(beamPitch, -180D, 180D);
+        beamYaw = (float) limit(beamYaw, -180D, 180D);
+        beamLength = (float) limit(beamLength, 0D, 320D);
+        beamRotation = (float) limit(beamRotation, -1D, 1D);
     }
 
     @SideOnly(Side.CLIENT)
@@ -321,6 +360,7 @@ public class TileParticleGenerator extends TileEntity implements IDEPeripheral {
     }
 
     public static double limit(double value, double min, double max) {
+        if (Double.isNaN(value)) return min;
         return Math.max(min, Math.min(value, max));
     }
 

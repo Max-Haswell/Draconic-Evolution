@@ -1,6 +1,7 @@
 package com.brandon3055.draconicevolution.common.network;
 
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
@@ -55,16 +56,28 @@ public class PlacedItemPacket implements IMessage {
 
         @Override
         public IMessage onMessage(PlacedItemPacket message, MessageContext ctx) {
-            ForgeDirection dir = ForgeDirection.getOrientation(message.side);
-            int x = message.blockX + dir.offsetX;
-            int y = message.blockY + dir.offsetY;
-            int z = message.blockZ + dir.offsetZ;
-            World world = ctx.getServerHandler().playerEntity.worldObj;
             EntityPlayer player = ctx.getServerHandler().playerEntity;
-
-            if (!world.isAirBlock(x, y, z) || player.getHeldItem() == null
+            World world = player.worldObj;
+            ItemStack heldStack = player.getHeldItem();
+            if (message.side < 0 || message.side >= ForgeDirection.VALID_DIRECTIONS.length || message.blockY < 0
+                    || message.blockY > 255 || heldStack == null || heldStack.stackSize <= 0
                     || !ModBlocks.isEnabled(ModBlocks.placedItem))
                 return null;
+
+            ForgeDirection dir = ForgeDirection.getOrientation(message.side);
+            long targetX = (long) message.blockX + dir.offsetX;
+            long targetY = (long) message.blockY + dir.offsetY;
+            long targetZ = (long) message.blockZ + dir.offsetZ;
+            if (targetX < Integer.MIN_VALUE || targetX > Integer.MAX_VALUE || targetZ < Integer.MIN_VALUE
+                    || targetZ > Integer.MAX_VALUE || targetY < 0 || targetY > 255
+                    || player.getDistanceSq(message.blockX + 0.5, message.blockY + 0.5, message.blockZ + 0.5) > 64
+                    || world.getBlock(message.blockX, message.blockY, message.blockZ) == Blocks.air)
+                return null;
+            int x = (int) targetX;
+            int y = (int) targetY;
+            int z = (int) targetZ;
+
+            if (!world.isAirBlock(x, y, z)) return null;
 
             BlockEvent.PlaceEvent event = new BlockEvent.PlaceEvent(
                     new BlockSnapshot(world, x, y, z, ModBlocks.placedItem, 0),
@@ -77,6 +90,7 @@ public class PlacedItemPacket implements IMessage {
             }
 
             ItemStack stack = player.getHeldItem();
+            if (stack == null || stack.stackSize <= 0) return null;
 
             world.setBlock(x, y, z, ModBlocks.placedItem, message.side, 2);
             TilePlacedItem tile = (world.getTileEntity(x, y, z) != null

@@ -70,6 +70,7 @@ public class TileDissEnchanter extends TileEntity implements ISidedInventory {
         // else dissenchantCost = 0;
         isValidRecipe = flag;
 
+        if (this.worldObj == null) return;
         if (!this.worldObj.isRemote) {
             int j;
             bookPower = 0;
@@ -97,7 +98,7 @@ public class TileDissEnchanter extends TileEntity implements ISidedInventory {
     }
 
     public void buttonClick(EntityPlayer player) {
-        if (!isValidRecipe) return;
+        if (!isValidRecipe || items[0] == null || items[1] == null || items[2] != null) return;
         if (player != null) {
             if (player.experienceLevel < dissenchantCost && !player.capabilities.isCreativeMode) return;
         } else if (dissenchantCost > 0) {
@@ -165,7 +166,7 @@ public class TileDissEnchanter extends TileEntity implements ISidedInventory {
         if (input.getItem() == Items.enchanted_book) tagName = "StoredEnchantments";
         Iterator i = enchants.keySet().iterator();
         if (i.hasNext()) id = i.next();
-        if (id == null) return;
+        if (!(id instanceof Number)) return;
         level = enchants.get(id);
         if (level == null) return;
         Map enchant = new HashMap();
@@ -173,11 +174,12 @@ public class TileDissEnchanter extends TileEntity implements ISidedInventory {
         EnchantmentHelper.setEnchantments(enchant, enchantedBook);
         setInventorySlotContents(2, enchantedBook);
         NBTTagCompound compound = input.getTagCompound();
-        NBTTagList list = new NBTTagList();
-        if (compound.getTag(tagName) instanceof NBTTagList) list = (NBTTagList) compound.getTag(tagName);
-        if (list == null) return;
-        for (int j = 0; j < list.tagCount(); j++) {
-            if (list.getCompoundTagAt(j).getShort("id") == id.hashCode()) {
+        if (compound == null || (compound.getTag(tagName) != null && !(compound.getTag(tagName) instanceof NBTTagList)))
+            return;
+        NBTTagList list = compound.getTagList(tagName, 10);
+        if (list.tagCount() > 0 && list.func_150303_d() != 10) return;
+        for (int j = list.tagCount() - 1; j >= 0; j--) {
+            if (list.getCompoundTagAt(j).getInteger("id") == ((Number) id).intValue()) {
                 list.removeTag(j);
             }
         }

@@ -140,10 +140,21 @@ public class TeleporterPacket implements IMessage {
 
             NBTTagCompound compound = teleporter.getTagCompound();
             if (compound == null) compound = new NBTTagCompound();
-            NBTTagList list = (NBTTagList) compound.getTag("Locations");
-            if (list == null) list = new NBTTagList();
+            NBTTagList list = compound.getTagList("Locations", 10);
+            if (list.tagCount() > 0 && list.func_150303_d() != 10) list = new NBTTagList();
+
+            int selected = ItemNBTHelper.getShort(teleporter, "Selection", (short) 0);
+            int selectionOffset = ItemNBTHelper.getInteger(teleporter, "SelectionOffset", 0);
+            int maxSelect = Math.max(0, Math.min(list.tagCount() - 1, 11));
+            int maxOffset = Math.max(list.tagCount() - 12, 0);
+            selected = Math.max(0, Math.min(selected, maxSelect));
+            selectionOffset = Math.max(0, Math.min(selectionOffset, maxOffset));
+            if (list.tagCount() > 0 && selected + selectionOffset >= list.tagCount()) {
+                selectionOffset = Math.max(0, Math.min(maxOffset, list.tagCount() - 1 - selected));
+            }
 
             if (message.function == ADDDESTINATION) {
+                if (!isValidLocation(message.location)) return null;
                 NBTTagCompound tag = new NBTTagCompound();
                 message.location.setDimentionName(
                         DraconicEvolution.proxy.getMCServer()
@@ -155,11 +166,6 @@ public class TeleporterPacket implements IMessage {
             }
 
             if (message.function == SCROLL) {
-                int selected = ItemNBTHelper.getShort(teleporter, "Selection", (short) 0);
-                int selectionOffset = ItemNBTHelper.getInteger(teleporter, "SelectionOffset", 0);
-                int maxSelect = Math.min(list.tagCount() - 1, 11);
-                int maxOffset = Math.max(list.tagCount() - 12, 0);
-
                 if (message.data > 0 && selected < maxSelect) {
                     ItemNBTHelper.setShort(teleporter, "Selection", (short) (selected + 1));
                     return null;
@@ -179,52 +185,63 @@ public class TeleporterPacket implements IMessage {
             }
 
             if (message.function == UPDATEDESTINATION) {
+                if (!isValidIndex(list, message.data) || !canEdit(list, message.data)
+                        || !isValidLocation(message.location))
+                    return null;
                 NBTTagCompound tag = list.getCompoundTagAt(message.data);
                 message.location.setDimentionName(
                         DraconicEvolution.proxy.getMCServer()
                                 .worldServerForDimension(message.location.getDimension()).provider.getDimensionName());
                 message.location.writeToNBT(tag);
+                tag.setBoolean("WP", false);
                 list.func_150304_a(message.data, tag);
                 compound.setTag("Locations", list);
                 teleporter.setTagCompound(compound);
             }
 
             if (message.function == UPDATELOCK) {
+                if (!isValidIndex(list, message.data)) return null;
                 list.getCompoundTagAt(message.data).setBoolean("WP", message.dataB);
                 compound.setTag("Locations", list);
                 teleporter.setTagCompound(compound);
             }
 
             if (message.function == REMOVEDESTINATION) {
+                if (!canEdit(list, message.data)) return null;
                 list.removeTag(message.data);
                 compound.setTag("Locations", list);
                 teleporter.setTagCompound(compound);
             }
 
             if (message.function == UPDATENAME) {
+                if (!canEdit(list, message.data) || message.location == null
+                        || message.location.getName().isEmpty() || message.location.getName().length() > 40)
+                    return null;
                 list.getCompoundTagAt(message.data).setString("Name", message.location.getName());
                 compound.setTag("Locations", list);
                 teleporter.setTagCompound(compound);
             }
 
             if (message.function == TELEPORT) {
-                int fuel = ItemNBTHelper.getInteger(teleporter, "Fuel", 0);
-                if (!ctx.getServerHandler().playerEntity.capabilities.isCreativeMode)
-                    ItemNBTHelper.setInteger(teleporter, "Fuel", fuel - 1);
+                if (!isValidIndex(list, message.data)) return null;
                 Teleporter.TeleportLocation destination = new Teleporter.TeleportLocation();
                 destination.readFromNBT(list.getCompoundTagAt(message.data));
+                if (!isValidLocation(destination)) return null;
+
+                int fuel = ItemNBTHelper.getInteger(teleporter, "Fuel", 0);
+                if (!ctx.getServerHandler().playerEntity.capabilities.isCreativeMode) {
+                    if (fuel <= 0) return null;
+                    ItemNBTHelper.setInteger(teleporter, "Fuel", fuel - 1);
+                }
                 destination.sendEntityToCoords(ctx.getServerHandler().playerEntity);
             }
 
             if (message.function == MOVELOCATION) {
-                int selected = ItemNBTHelper.getShort(teleporter, "Selection", (short) 0);
-                int selectionOffset = ItemNBTHelper.getInteger(teleporter, "SelectionOffset", 0);
-                int maxSelect = Math.min(list.tagCount() - 1, 11);
-                int maxOffset = Math.max(list.tagCount() - 12, 0);
-
+                int index = selected + selectionOffset;
                 if (message.dataB) // up
                 {
-                    if (selected > 0) {
+                    if (selected > 0 && isValidIndex(list, index) && isValidIndex(list, index - 1)
+                            && canEdit(list, index) && canEdit(list, index - 1)) {
                         NBTTagCompound temp = list.getCompoundTagAt(selected + selectionOffset);
                         list.func_150304_a(
                                 selected + selectionOffset,
@@ -232,14 +249,12 @@ public class TeleporterPacket implements IMessage {
                         list.func_150304_a(selected + selectionOffset - 1, temp);
                         compound.setTag("Locations", list);
                         teleporter.setTagCompound(compound);
-                        ItemNBTHelper.setShort(
-                                teleporter,
-                                "Selection",
-                                (short) (ItemNBTHelper.getShort(teleporter, "Selection", (short) 0) - 1));
+                        ItemNBTHelper.setShort(teleporter, "Selection", (short) (selected - 1));
                     }
                 } else // down
                 {
-                    if (selected < maxSelect) {
+                    if (selected < maxSelect && isValidIndex(list, index) && isValidIndex(list, index + 1)
+                            && canEdit(list, index) && canEdit(list, index + 1)) {
                         NBTTagCompound temp = list.getCompoundTagAt(selected + selectionOffset);
                         list.func_150304_a(
                                 selected + selectionOffset,
@@ -247,15 +262,13 @@ public class TeleporterPacket implements IMessage {
                         list.func_150304_a(selected + selectionOffset + 1, temp);
                         compound.setTag("Locations", list);
                         teleporter.setTagCompound(compound);
-                        ItemNBTHelper.setShort(
-                                teleporter,
-                                "Selection",
-                                (short) (ItemNBTHelper.getShort(teleporter, "Selection", (short) 0) + 1));
+                        ItemNBTHelper.setShort(teleporter, "Selection", (short) (selected + 1));
                     }
                 }
             }
 
             if (message.function == ADDFUEL) {
+                if (message.data <= 0) return null;
                 int fuel = ItemNBTHelper.getInteger(teleporter, "Fuel", 0);
                 int count = 0;
                 for (int i = 0; i < message.data; i++) {
@@ -264,17 +277,49 @@ public class TeleporterPacket implements IMessage {
                         count++;
                     } else break;
                 }
-                ItemNBTHelper.setInteger(teleporter, "Fuel", fuel + (ConfigHandler.teleporterUsesPerPearl * count));
+                long newFuel = (long) fuel + (long) ConfigHandler.teleporterUsesPerPearl * count;
+                ItemNBTHelper.setInteger(
+                        teleporter,
+                        "Fuel",
+                        (int) Math.max(0, Math.min(Integer.MAX_VALUE, newFuel)));
             }
 
             if (message.function == CHANGESELECTION) {
-                ItemNBTHelper.setShort(teleporter, "Selection", (short) message.data);
+                ItemNBTHelper.setShort(teleporter, "Selection", (short) Math.max(0, Math.min(message.data, maxSelect)));
             }
 
             if (message.function == UPDATEOFFSET) {
-                ItemNBTHelper.setInteger(teleporter, "SelectionOffset", message.data);
+                int newOffset = Math.max(0, Math.min(message.data, maxOffset));
+                if (list.tagCount() > 0 && selected + newOffset >= list.tagCount()) {
+                    newOffset = Math.max(0, Math.min(maxOffset, list.tagCount() - 1 - selected));
+                }
+                ItemNBTHelper.setInteger(teleporter, "SelectionOffset", newOffset);
             }
             return null;
+        }
+
+        private static boolean isValidIndex(NBTTagList list, int index) {
+            return index >= 0 && index < list.tagCount() && list.func_150303_d() == 10;
+        }
+
+        private static boolean canEdit(NBTTagList list, int index) {
+            return isValidIndex(list, index) && !list.getCompoundTagAt(index).getBoolean("WP");
+        }
+
+        private static boolean isValidLocation(Teleporter.TeleportLocation location) {
+            if (location == null || location.getName().isEmpty() || location.getName().length() > 40
+                    || !isFinite(location.getXCoord())
+                    || !isFinite(location.getYCoord()) || !isFinite(location.getZCoord())
+                    || Float.isNaN(location.getPitch()) || Float.isInfinite(location.getPitch())
+                    || Float.isNaN(location.getYaw()) || Float.isInfinite(location.getYaw()))
+                return false;
+            return DraconicEvolution.proxy.getMCServer() != null
+                    && DraconicEvolution.proxy.getMCServer()
+                            .worldServerForDimension(location.getDimension()) != null;
+        }
+
+        private static boolean isFinite(double value) {
+            return !Double.isNaN(value) && !Double.isInfinite(value);
         }
     }
 }

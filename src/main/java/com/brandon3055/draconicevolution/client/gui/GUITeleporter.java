@@ -615,9 +615,9 @@ public class GUITeleporter extends GuiScreen {
         locations.clear();
 
         NBTTagCompound compound = teleporter.getTagCompound();
-        if (compound == null || compound.getTagList("Locations", 0) == null) return;
-        NBTTagList list = (NBTTagList) compound.getTag("Locations");
-        if (list == null) list = new NBTTagList();
+        if (compound == null) return;
+        NBTTagList list = compound.getTagList("Locations", 10);
+        if (list.tagCount() > 0 && list.func_150303_d() != 10) return;
 
         for (int i = 0; i < list.tagCount(); i++) {
             NBTTagCompound tagLocation = list.getCompoundTagAt(i);
@@ -628,6 +628,14 @@ public class GUITeleporter extends GuiScreen {
             location.readFromNBT(tagLocation);
             location.setWriteProtected(tagLocation.getBoolean("WP"));
             locations.add(location);
+        }
+
+        int maxSelect = Math.max(0, Math.min(locations.size() - 1, 11));
+        int maxOffset = Math.max(locations.size() - 12, 0);
+        selected = Math.max(0, Math.min(selected, maxSelect));
+        selectionOffset = Math.max(0, Math.min(selectionOffset, maxOffset));
+        if (locations.size() > 0 && selected + selectionOffset >= locations.size()) {
+            selectionOffset = Math.max(0, Math.min(maxOffset, locations.size() - 1 - selected));
         }
     }
 

@@ -96,7 +96,7 @@ public class TilePlayerDetector extends TileEntity {
     @Override
     public void readFromNBT(NBTTagCompound compound) {
         shouldOutput = compound.getBoolean("OutPut");
-        range = compound.getInteger("Range");
+        range = Math.max(MINIMUM_RANGE, Math.min(MAXIMUM_RANGE, compound.getInteger("Range")));
         super.readFromNBT(compound);
     }
 }

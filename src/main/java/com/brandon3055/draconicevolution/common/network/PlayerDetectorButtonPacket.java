@@ -36,7 +36,8 @@ public class PlayerDetectorButtonPacket implements IMessage {
 
         @Override
         public IMessage onMessage(PlayerDetectorButtonPacket message, MessageContext ctx) {
-            if (!(ctx.getServerHandler().playerEntity.openContainer instanceof ContainerPlayerDetector container)) {
+            if (!(ctx.getServerHandler().playerEntity.openContainer instanceof ContainerPlayerDetector container)
+                    || !container.canInteractWith(ctx.getServerHandler().playerEntity)) {
                 return null;
             }
             TilePlayerDetectorAdvanced tile = container.getDetector();
@@ -45,7 +46,7 @@ public class PlayerDetectorButtonPacket implements IMessage {
             }
 
             switch (message.index) {
-                case 0 -> tile.range = message.value;
+                case 0 -> tile.setRange(message.value);
                 case 1 -> tile.isInWhiteListMode = message.value == 1;
                 case 2 -> tile.isOutputInverted = message.value == 1;
             }

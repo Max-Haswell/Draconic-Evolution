@@ -134,10 +134,12 @@ public class TeleporterMKII extends TeleporterMKI implements IHudDisplayItem {
         short selected = ItemNBTHelper.getShort(teleporter, "Selection", (short) 0);
         int selrctionOffset = ItemNBTHelper.getInteger(teleporter, "SelectionOffset", 0);
         NBTTagCompound compound = teleporter.getTagCompound();
-        if (compound == null) compound = new NBTTagCompound();
-        NBTTagList list = (NBTTagList) compound.getTag("Locations");
-        if (list == null) list = new NBTTagList();
-        String selectedDest = list.getCompoundTagAt(selected + selrctionOffset).getString("Name");
+        NBTTagList list = compound == null ? new NBTTagList() : compound.getTagList("Locations", 10);
+        long selectedIndex = (long) selected + selrctionOffset;
+        String selectedDest = "";
+        if (selectedIndex >= 0 && selectedIndex < list.tagCount() && list.func_150303_d() == 10) {
+            selectedDest = list.getCompoundTagAt((int) selectedIndex).getString("Name");
+        }
 
         list2.add(EnumChatFormatting.GOLD + "" + selectedDest);
         if (InfoHelper.holdShiftForDetails(list2)) {
@@ -188,15 +190,15 @@ public class TeleporterMKII extends TeleporterMKI implements IHudDisplayItem {
 
     @Override
     public Teleporter.TeleportLocation getLocation(ItemStack stack) {
+        if (stack == null || stack.getTagCompound() == null) return null;
         short selected = ItemNBTHelper.getShort(stack, "Selection", (short) 0);
         int selrctionOffset = ItemNBTHelper.getInteger(stack, "SelectionOffset", 0);
-        NBTTagCompound compound = stack.getTagCompound();
-        if (compound == null) return null;
-        NBTTagList list = (NBTTagList) compound.getTag("Locations");
-        if (list == null) return null;
+        NBTTagList list = stack.getTagCompound().getTagList("Locations", 10);
+        long selectedIndex = (long) selected + selrctionOffset;
+        if (selectedIndex < 0 || selectedIndex >= list.tagCount() || list.func_150303_d() != 10) return null;
 
         Teleporter.TeleportLocation destination = new Teleporter.TeleportLocation();
-        destination.readFromNBT(list.getCompoundTagAt(selected + selrctionOffset));
+        destination.readFromNBT(list.getCompoundTagAt((int) selectedIndex));
         if (destination.getName().isEmpty()) return null;
 
         return destination;

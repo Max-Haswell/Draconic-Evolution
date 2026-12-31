@@ -43,8 +43,9 @@ public class SpeedRequestPacket implements IMessage {
                         || (PlayerUtils.isOp(ctx.getServerHandler().playerEntity.getCommandSenderName())
                                 && !ConfigHandler.speedLimitops))
                     return new SpeedRequestPacket(20F);
-                return new SpeedRequestPacket(ConfigHandler.maxPlayerSpeed);
+                return new SpeedRequestPacket(Math.max(0, ConfigHandler.maxPlayerSpeed));
             } else {
+                if (Double.isNaN(message.speed) || Double.isInfinite(message.speed) || message.speed < 0) return null;
                 MinecraftForgeEventHandler.maxSpeed = message.speed;
                 MinecraftForgeEventHandler.ticksSinceRequest = 0;
                 MinecraftForgeEventHandler.speedNeedsUpdating = false;

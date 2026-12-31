@@ -59,13 +59,7 @@ public class TileDislocatorInhibitor extends TileEntity implements IInventory {
     }
 
     public void setRange(int value) {
-        if (value > MAXIMUM_RANGE) {
-            value = MINIMUM_RANGE;
-        }
-        if (value < MINIMUM_RANGE) {
-            value = MAXIMUM_RANGE;
-        }
-        this.range = value;
+        this.range = Math.max(MINIMUM_RANGE, Math.min(MAXIMUM_RANGE, value));
         worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
     }
 
@@ -182,6 +176,7 @@ public class TileDislocatorInhibitor extends TileEntity implements IInventory {
 
     @Override
     public ItemStack decrStackSize(int index, int count) {
+        if (index < 0 || index >= FILTER_SLOTS) return null;
         ItemStack item = this.filter[index];
         this.filter[index] = null;
         if (item == null) {
@@ -198,6 +193,7 @@ public class TileDislocatorInhibitor extends TileEntity implements IInventory {
 
     @Override
     public void setInventorySlotContents(int index, ItemStack stack) {
+        if (index < 0 || index >= FILTER_SLOTS) return;
         if (stack != null) {
             this.filter[index] = stack.copy();
             this.filter[index].stackSize = 0;
@@ -208,7 +204,9 @@ public class TileDislocatorInhibitor extends TileEntity implements IInventory {
 
     @Override
     public boolean isUseableByPlayer(EntityPlayer player) {
-        return true;
+        if (worldObj == null) return true;
+        if (worldObj.getTileEntity(xCoord, yCoord, zCoord) != this) return false;
+        return player.getDistanceSq(xCoord + 0.5, yCoord + 0.5, zCoord + 0.4) < 64;
     }
 
     @Override
@@ -274,9 +272,13 @@ public class TileDislocatorInhibitor extends TileEntity implements IInventory {
 
     @Override
     public void readFromNBT(NBTTagCompound compound) {
-        range = compound.getInteger("Range");
+        range = Math.max(MINIMUM_RANGE, Math.min(MAXIMUM_RANGE, compound.getInteger("Range")));
         redstoneActive = compound.getBoolean("RedstoneAcitve");
-        activityControlType = ActivityControlType.valueOf(compound.getString("ActivityControl"));
+        try {
+            activityControlType = ActivityControlType.valueOf(compound.getString("ActivityControl"));
+        } catch (IllegalArgumentException e) {
+            activityControlType = ActivityControlType.ALWAYS_ACTIVE;
+        }
         whitelist = compound.getBoolean("Whitelist");
 
         for (int i = 0; i < FILTER_SLOTS; i++) {

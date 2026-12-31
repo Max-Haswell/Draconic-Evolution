@@ -183,6 +183,7 @@ public class PlacedItem extends BlockDE {
                             : null;
             if (tile == null) {
                 world.setBlockToAir(x, y, z);
+                return true;
             }
             tile.rotation += 5.625F;
         } else {
@@ -202,6 +203,7 @@ public class PlacedItem extends BlockDE {
                             : null;
             if (tile == null) {
                 world.setBlockToAir(x, y, z);
+                return;
             }
             tile.rotation += 22.5F;
         } else {
@@ -211,6 +213,7 @@ public class PlacedItem extends BlockDE {
                             : null;
             if (tile == null) {
                 world.setBlockToAir(x, y, z);
+                return;
             }
             tile.rotation -= 22.5F;
         }

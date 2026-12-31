@@ -109,14 +109,8 @@ public class EnergyStorage implements IEnergyStorage {
      * @param energy
      */
     public void modifyEnergyStored(int energy) {
-
-        this.energy += energy;
-
-        if (this.energy > capacity) {
-            this.energy = capacity;
-        } else if (this.energy < 0) {
-            this.energy = 0;
-        }
+        long modifiedEnergy = (long) this.energy + energy;
+        this.energy = (int) Math.max(0, Math.min((long) capacity, modifiedEnergy));
     }
 
     /* IEnergyStorage */

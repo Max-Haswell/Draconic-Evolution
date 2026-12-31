@@ -20,14 +20,17 @@ public interface IConfigurableItem {
         public static NBTTagCompound getProfileCompound(ItemStack stack) {
             int profile = ItemNBTHelper.getInteger(stack, "ConfigProfile", 0);
             NBTTagCompound stackCompound = ItemNBTHelper.getCompound(stack);
-            if (!stackCompound.hasKey("ConfigProfiles")
-                    && stackCompound.getTagList("ConfigProfiles", 10).tagCount() < 5) {
-                NBTTagList profileList = new NBTTagList();
-                for (int i = 0; i < 5; i++) profileList.appendTag(new NBTTagCompound());
-                stackCompound.setTag("ConfigProfiles", profileList);
-            }
+            NBTTagList profileList = stackCompound.getTagList("ConfigProfiles", 10);
+            int listType = profileList.func_150303_d();
+            if (listType != 0 && listType != 10) profileList = new NBTTagList();
+            while (profileList.tagCount() < 5) profileList.appendTag(new NBTTagCompound());
+            stackCompound.setTag("ConfigProfiles", profileList);
 
-            return stackCompound.getTagList("ConfigProfiles", 10).getCompoundTagAt(profile);
+            if (profile < 0 || profile >= profileList.tagCount()) {
+                profile = 0;
+                ItemNBTHelper.setInteger(stack, "ConfigProfile", profile);
+            }
+            return profileList.getCompoundTagAt(profile);
         }
 
         public static void setBoolean(ItemStack stack, String tag, boolean b) {
@@ -47,7 +50,7 @@ public interface IConfigurableItem {
         }
 
         public static void setString(ItemStack stack, String tag, String s) {
-            getProfileCompound(stack).setString(tag, s);
+            getProfileCompound(stack).setString(tag, s == null ? "" : s);
         }
 
         public static boolean getBoolean(ItemStack stack, String tag, boolean defaultExpected) {
