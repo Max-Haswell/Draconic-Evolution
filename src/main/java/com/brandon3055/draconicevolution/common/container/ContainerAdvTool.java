@@ -133,6 +133,11 @@ public class ContainerAdvTool extends ContainerDataSync {
     }
 
     @Override
+    public boolean canReceiveSyncDataFromClient(int index) {
+        return index == 0 || index == 1;
+    }
+
+    @Override
     public void receiveSyncData(int index, int value) {
         if (index == 0) {
             updateInventoryStack(value);

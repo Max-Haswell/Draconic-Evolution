@@ -112,6 +112,11 @@ public class ContainerUpgradeModifier extends ContainerDataSync {
     }
 
     @Override
+    public boolean canReceiveSyncDataFromClient(int index) {
+        return EnumUpgrade.getUpgradeByIndex(index) != null;
+    }
+
+    @Override
     public void receiveSyncData(int index, int value) {
         EnumUpgrade upgrade = EnumUpgrade.getUpgradeByIndex(index);
         int coreTier = value / 2;
@@ -119,6 +124,8 @@ public class ContainerUpgradeModifier extends ContainerDataSync {
         ItemStack stack = tile.getStackInSlot(0);
         if (upgrade == null || stack == null
                 || !(stack.getItem() instanceof IUpgradableItem)
+                || value < 0
+                || value > 7
                 || coreTier < 0
                 || coreTier > 3
                 || (upgrade.getCoresApplied(stack)[coreTier] <= 0 && !addCore))

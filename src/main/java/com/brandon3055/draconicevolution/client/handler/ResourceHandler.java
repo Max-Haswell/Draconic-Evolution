@@ -10,6 +10,9 @@ import java.io.OutputStream;
 import java.lang.reflect.Field;
 import java.net.MalformedURLException;
 import java.net.URL;
+import java.net.URLConnection;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -113,10 +116,14 @@ public class ResourceHandler {
                         URL url = new URL(s);
                         String fileName = url.getFile();
                         String name = FilenameUtils.getName(fileName);
-                        BufferedImage bi = ImageIO.read(new File(getImagesFolder(), name));
+                        File imageFile = new File(getImagesFolder(), name);
+                        BufferedImage bi = ImageIO.read(imageFile);
                         if (bi == null) {
                             wasSuccessful = false;
                             LogHelper.error("Image Read Failed: invalid image " + name);
+                            if (imageFile.exists() && !imageFile.delete()) {
+                                LogHelper.warn("Could not remove invalid image: " + imageFile);
+                            }
                             continue;
                         }
                         downloadedImages.put(name, new CustomResourceLocation(name, bi.getWidth(), bi.getHeight()));
@@ -136,6 +143,7 @@ public class ResourceHandler {
         }
 
         private static boolean downloadImage(String urlString) {
+            File temporaryFile = null;
             try {
                 URL url = new URL(urlString);
                 String fileName = url.getFile();
@@ -143,15 +151,31 @@ public class ResourceHandler {
                 LogHelper.info("Downloading Image " + FilenameUtils.getName(fileName));
 
                 File dll = new File(getImagesFolder(), FilenameUtils.getName(fileName));
-
-                try (InputStream is = url.openStream(); OutputStream os = new FileOutputStream(dll)) {
+                temporaryFile = File.createTempFile("download-", ".tmp", getImagesFolder());
+                URLConnection connection = url.openConnection();
+                connection.setConnectTimeout(10000);
+                connection.setReadTimeout(15000);
+                try (InputStream is = connection.getInputStream();
+                        OutputStream os = new FileOutputStream(temporaryFile)) {
                     ByteStreams.copy(is, os);
                 }
-
+                if (ImageIO.read(temporaryFile) == null) {
+                    LogHelper.error("Downloaded file is not a valid image: " + dll.getName());
+                    return false;
+                }
+                Files.move(
+                        temporaryFile.toPath(),
+                        dll.toPath(),
+                        StandardCopyOption.ATOMIC_MOVE,
+                        StandardCopyOption.REPLACE_EXISTING);
+                temporaryFile = null;
             } catch (IOException e) {
-                LogHelper.error("Download Failed");
-                e.printStackTrace();
+                LogHelper.error("Download Failed: " + e);
                 return false;
+            } finally {
+                if (temporaryFile != null && temporaryFile.exists() && !temporaryFile.delete()) {
+                    LogHelper.warn("Could not delete incomplete image download: " + temporaryFile);
+                }
             }
             return true;
         }

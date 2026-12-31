@@ -39,7 +39,7 @@ public class TileEnergyTransceiver extends TileRemoteEnergyBase {
     public void updateEntity() {
         super.updateEntity();
 
-        if (!worldObj.isRemote) {
+        if (!worldObj.isRemote && hasValidFacing()) {
             ForgeDirection direction = ForgeDirection.getOrientation(facing).getOpposite();
             TileEntity adjacentTile = worldObj
                     .getTileEntity(xCoord + direction.offsetX, yCoord + direction.offsetY, zCoord + direction.offsetZ);
@@ -64,14 +64,14 @@ public class TileEnergyTransceiver extends TileRemoteEnergyBase {
                 storage.receiveEnergy(
                         handler.extractEnergy(
                                 direction.getOpposite(),
-                                storage.receiveEnergy(storage.getMaxExtract(), true),
+                                storage.receiveEnergy(storage.getMaxReceive(), true),
                                 false),
                         false);
                 if (transferBoost) {
                     for (int i = 0; i < 4; i++) storage.receiveEnergy(
                             handler.extractEnergy(
                                     direction.getOpposite(),
-                                    storage.receiveEnergy(storage.getMaxExtract(), true),
+                                    storage.receiveEnergy(storage.getMaxReceive(), true),
                                     false),
                             false);
                 }
@@ -161,26 +161,35 @@ public class TileEnergyTransceiver extends TileRemoteEnergyBase {
     @Override
     public void readFromNBT(NBTTagCompound compound) {
         super.readFromNBT(compound);
-        facing = compound.getInteger("Facing");
+        int savedFacing = compound.getInteger("Facing");
+        facing = isValidFacing(savedFacing) ? savedFacing : ForgeDirection.UNKNOWN.ordinal();
         input = compound.getBoolean("Input");
         transferBoost = compound.getBoolean("TransferBoost");
     }
 
+    private static boolean isValidFacing(int facing) {
+        return facing >= 0 && facing < ForgeDirection.VALID_DIRECTIONS.length;
+    }
+
+    private boolean hasValidFacing() {
+        return isValidFacing(facing);
+    }
+
     @Override
     public boolean canConnectEnergy(ForgeDirection from) {
-        return from == ForgeDirection.getOrientation(facing).getOpposite();
+        return hasValidFacing() && from == ForgeDirection.getOrientation(facing).getOpposite();
     }
 
     @Override
     public int receiveEnergy(ForgeDirection from, int maxReceive, boolean simulate) {
-        return from == ForgeDirection.getOrientation(facing).getOpposite() && input
+        return hasValidFacing() && from == ForgeDirection.getOrientation(facing).getOpposite() && input
                 ? storage.receiveEnergy(maxReceive, simulate)
                 : 0;
     }
 
     @Override
     public int extractEnergy(ForgeDirection from, int maxExtract, boolean simulate) {
-        return from == ForgeDirection.getOrientation(facing).getOpposite() && !input
+        return hasValidFacing() && from == ForgeDirection.getOrientation(facing).getOpposite() && !input
                 ? storage.extractEnergy(maxExtract, simulate)
                 : 0;
     }

@@ -28,6 +28,7 @@ import com.brandon3055.draconicevolution.client.utils.GuiHelper;
 import com.brandon3055.draconicevolution.client.utils.guicomponents.ComponentScrollingBase;
 import com.brandon3055.draconicevolution.client.utils.guicomponents.GUIScrollingBase;
 import com.brandon3055.draconicevolution.common.utils.InfoHelper;
+import com.brandon3055.draconicevolution.common.utils.LogHelper;
 import com.brandon3055.draconicevolution.common.utils.Utils;
 
 /**
@@ -162,14 +163,15 @@ public class ComponentManualPage extends ComponentScrollingBase {
 
                 if (stack != null) {
 
-                    for (IRecipe recipe : (List<IRecipe>) CraftingManager.getInstance().getRecipeList()) {
-                        if (recipe == null) continue;
+                    for (Object recipeObject : CraftingManager.getInstance().getRecipeList()) {
+                        if (!(recipeObject instanceof IRecipe)) continue;
+                        IRecipe recipe = (IRecipe) recipeObject;
 
                         ItemStack result = recipe.getRecipeOutput();
                         if (result == null || !result.isItemEqual(stack)) continue;
 
                         Object[] input = getRecipeInput(recipe);
-                        if (input == null) continue;
+                        if (!hasDisplayInput(input)) continue;
 
                         recipes.add(recipe);
                     }
@@ -179,8 +181,9 @@ public class ComponentManualPage extends ComponentScrollingBase {
 
                     while (iterator.hasNext()) {
                         entry = (Map.Entry) iterator.next();
-                        if (entry.getKey() instanceof ItemStack && ((ItemStack) entry.getValue()).isItemEqual(stack)) {
-                            smeltingRecipes.add((ItemStack) entry.getKey());
+                        if (entry.getKey() instanceof ItemStack && entry.getValue() instanceof ItemStack
+                                && ((ItemStack) entry.getValue()).isItemEqual(stack)) {
+                            smeltingRecipes.add(((ItemStack) entry.getKey()).copy());
                         }
                     }
                 }
@@ -304,16 +307,8 @@ public class ComponentManualPage extends ComponentScrollingBase {
 
                     if (y + yDown + posY < 0 || y + yDown + posY > 305) continue;
                     page.drawTexturedModalRect(x + posX, y + yDown + posY, 138, 0, 18, 18);
-                    ItemStack stack = (ItemStack) (getRecipeInput(recipe).length > i
-                            && getRecipeInput(recipe)[i] instanceof ItemStack
-                                    ? getRecipeInput(recipe)[i]
-                                    : getRecipeInput(recipe).length > i
-                                            && getRecipeInput(recipe)[i] instanceof ArrayList
-                                                    ? ((ArrayList) getRecipeInput(recipe)[i]).get(0)
-                                                    : null);
-
+                    ItemStack stack = getDisplayStack(recipe, i);
                     if (stack != null) {
-                        if (stack.getItemDamage() == OreDictionary.WILDCARD_VALUE) stack.setItemDamage(0);
                         page.drawItemStack(stack, 1 + x + posX, 1 + y + yDown + posY, "");
                     }
                 }
@@ -348,14 +343,7 @@ public class ComponentManualPage extends ComponentScrollingBase {
                     int y = i / 3 * 18;
 
                     if (y + yDown + posY < 0 || y + yDown + posY > 305) continue;
-                    ItemStack stack = (ItemStack) (getRecipeInput(recipe).length > i
-                            && getRecipeInput(recipe)[i] instanceof ItemStack
-                                    ? getRecipeInput(recipe)[i]
-                                    : getRecipeInput(recipe).length > i
-                                            && getRecipeInput(recipe)[i] instanceof ArrayList
-                                                    ? ((ArrayList) getRecipeInput(recipe)[i]).get(0)
-                                                    : null);
-
+                    ItemStack stack = getDisplayStack(recipe, i);
                     if (stack != null) {
                         if (GuiHelper.isInRect(1 + x + posX, 1 + y + yDown + posY, 18, 18, mouseX, mouseY)) {
                             GL11.glPushAttrib(GL11.GL_ALL_ATTRIB_BITS);
@@ -409,12 +397,45 @@ public class ComponentManualPage extends ComponentScrollingBase {
             }
         }
 
+        private boolean hasDisplayInput(Object[] input) {
+            if (input == null) return false;
+            for (Object value : input) {
+                if (getDisplayStack(value) != null) return true;
+            }
+            return false;
+        }
+
+        private ItemStack getDisplayStack(IRecipe recipe, int index) {
+            Object[] input = getRecipeInput(recipe);
+            if (input == null || index < 0 || index >= input.length) return null;
+            ItemStack stack = getDisplayStack(input[index]);
+            if (stack != null && stack.getItemDamage() == OreDictionary.WILDCARD_VALUE) {
+                // Only change the display copy; recipe and ore-dictionary stacks must remain immutable here.
+                stack.setItemDamage(0);
+            }
+            return stack;
+        }
+
+        private ItemStack getDisplayStack(Object input) {
+            if (input instanceof ItemStack) return ((ItemStack) input).copy();
+            if (input instanceof List) {
+                for (Object value : (List<?>) input) {
+                    if (value instanceof ItemStack) return ((ItemStack) value).copy();
+                }
+            }
+            return null;
+        }
+
         private Object[] getRecipeInput(IRecipe recipe) {
-            if (recipe instanceof ShapelessOreRecipe) return ((ShapelessOreRecipe) recipe).getInput().toArray();
-            else if (recipe instanceof ShapedOreRecipe) return getShapedOreRecipe((ShapedOreRecipe) recipe);
+            if (recipe instanceof ShapelessOreRecipe) {
+                List<?> input = ((ShapelessOreRecipe) recipe).getInput();
+                return input == null ? null : input.toArray();
+            } else if (recipe instanceof ShapedOreRecipe) return getShapedOreRecipe((ShapedOreRecipe) recipe);
             else if (recipe instanceof ShapedRecipes) return ((ShapedRecipes) recipe).recipeItems;
-            else if (recipe instanceof ShapelessRecipes)
-                return ((ShapelessRecipes) recipe).recipeItems.toArray(new ItemStack[0]);
+            else if (recipe instanceof ShapelessRecipes) {
+                return ((ShapelessRecipes) recipe).recipeItems == null ? null
+                        : ((ShapelessRecipes) recipe).recipeItems.toArray(new ItemStack[0]);
+            }
             return null;
         }
 
@@ -425,6 +446,7 @@ public class ComponentManualPage extends ComponentScrollingBase {
                     field.setAccessible(true);
                     int width = field.getInt(recipe);
                     Object[] input = recipe.getInput();
+                    if (input == null) return null;
                     Object[] grid = new Object[9];
                     for (int i = 0, offset = 0, y = 0; y < 3; y++) {
                         for (int x = 0; x < 3; x++, i++) {
@@ -439,7 +461,7 @@ public class ComponentManualPage extends ComponentScrollingBase {
                     return grid;
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                LogHelper.warn("Could not read shaped ore recipe input: " + e);
             }
             return null;
         }

@@ -79,9 +79,9 @@ public final class ClientEventHandler {
         double maxSpeed = MinecraftForgeEventHandler.maxSpeed;
 
         if (motion > maxSpeed && maxSpeed >= 0 && (player.onGround || player.capabilities.isFlying)) {
-            double reduction = motion - maxSpeed;
-            player.motionX -= motionX * reduction;
-            player.motionZ -= motionZ * reduction;
+            double scale = maxSpeed / motion;
+            player.motionX = motionX * scale;
+            player.motionZ = motionZ * scale;
         }
 
         if (MinecraftForgeEventHandler.speedNeedsUpdating) {

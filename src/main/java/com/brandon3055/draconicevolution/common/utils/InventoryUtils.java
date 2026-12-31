@@ -388,10 +388,21 @@ public final class InventoryUtils {
         }
 
         public void readFromNBT(NBTTagCompound tag) {
-            if (tag.hasKey("size")) {
-                this.slotsCount = tag.getInteger("size");
-            }
             NBTTagList nbttaglist = tag.getTagList("Items", 10);
+            int currentSize = inventoryContents == null ? 0 : inventoryContents.length;
+            int highestSlot = -1;
+            for (int i = 0; i < nbttaglist.tagCount(); i++) {
+                int slot = nbttaglist.getCompoundTagAt(i).getByte("Slot");
+                if (slot >= 0) highestSlot = Math.max(highestSlot, slot);
+            }
+
+            // Do not let an edited size value drive an unbounded allocation. Valid item data can still grow the
+            // inventory up to its highest actual slot, and an existing inventory keeps its normal capacity.
+            int dataSize = highestSlot + 1;
+            int maxAllocation = Math.max(currentSize, dataSize);
+            int requestedSize = tag.hasKey("size") ? tag.getInteger("size") : maxAllocation;
+            if (requestedSize < 0) requestedSize = currentSize;
+            slotsCount = Math.max(0, Math.min(requestedSize, maxAllocation));
             inventoryContents = new ItemStack[slotsCount];
             for (int i = 0; i < nbttaglist.tagCount(); i++) {
                 NBTTagCompound stacktag = nbttaglist.getCompoundTagAt(i);

@@ -122,8 +122,8 @@ public class ContainerReactor extends ContainerDataSync {
     }
 
     @Override
-    public boolean canInteractWith(EntityPlayer player) { // todo (the chest thing)
-        return true;
+    public boolean canInteractWith(EntityPlayer player) {
+        return core.isUseableByPlayer(player);
     }
 
     @Override
@@ -161,6 +161,11 @@ public class ContainerReactor extends ContainerDataSync {
     }
 
     @Override
+    public boolean canReceiveSyncDataFromClient(int index) {
+        return index == 20;
+    }
+
+    @Override
     public void receiveSyncData(int index, int value) {
         if (index == 0) {
             core.conversionUnit = (double) value / 100D;
@@ -186,7 +191,7 @@ public class ContainerReactor extends ContainerDataSync {
     @Override
     public ItemStack slotClick(int slot, int button, int mode, EntityPlayer player) {
         if (slot == 37 && player.inventory.getItemStack() == null) {
-            if (core.reactorFuel / ingotFuelAmount >= 64) {
+            if (core.reactorFuel / blockFuelAmount >= 64) {
                 int stackSize = core.reactorFuel / blockFuelAmount;
                 stackSize = Math.min(64, stackSize);
                 ioSlots.setInventorySlotContents(1, new ItemStack(ModBlocks.draconicBlock, stackSize));
@@ -200,7 +205,7 @@ public class ContainerReactor extends ContainerDataSync {
                 int stackSize = core.reactorFuel / nuggetFuelAmount;
                 ioSlots.setInventorySlotContents(1, new ItemStack(ModItems.nugget, stackSize, 1));
                 core.reactorFuel -= stackSize * nuggetFuelAmount;
-            } else if (core.convertedFuel / smallChaosAmount >= 64) {
+            } else if (core.convertedFuel / largeChaosAmount >= 64) {
                 int stackSize = core.convertedFuel / largeChaosAmount;
                 stackSize = Math.min(64, stackSize);
                 ioSlots.setInventorySlotContents(1, new ItemStack(ModItems.chaosFragment, stackSize, 2));

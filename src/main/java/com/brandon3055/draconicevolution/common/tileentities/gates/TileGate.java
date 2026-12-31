@@ -37,21 +37,24 @@ public abstract class TileGate extends TileObjectSync implements IDEPeripheral {
 
     @Override
     public void receiveObjectFromClient(int index, Object object) {
-        if (index == 0) flowRSLow = (Integer) object;
-        else if (index == 1) flowRSHigh = (Integer) object;
+        if (!(object instanceof Integer)) return;
+        int value = (Integer) object;
+        if (value < 0) return;
+        if (index == 0) flowRSLow = value;
+        else if (index == 1) flowRSHigh = value;
+        else return;
         worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
     }
 
     @Override
     public void receiveObjectFromServer(int index, Object object) {
-        if (index == 2) {
+        if (index == 2 && object instanceof Boolean) {
             flowOverridden = (Boolean) object;
-        } else if (index == 3) {
-            flowOverride = (Integer) object;
-        } else if (index == 4) {
-            flowRSHigh = (Integer) object;
-        } else if (index == 5) {
-            flowRSLow = (Integer) object;
+        } else if (object instanceof Integer && (Integer) object >= 0) {
+            int value = (Integer) object;
+            if (index == 3) flowOverride = value;
+            else if (index == 4) flowRSHigh = value;
+            else if (index == 5) flowRSLow = value;
         }
     }
 
@@ -82,10 +85,10 @@ public abstract class TileGate extends TileObjectSync implements IDEPeripheral {
     public void readFromNBT(NBTTagCompound compound) {
         super.readFromNBT(compound);
         output = ForgeDirection.getOrientation(compound.getInteger("Output"));
-        flowRSLow = compound.getInteger("FlowRSLow");
-        flowRSHigh = compound.getInteger("FlowRSHigh");
+        flowRSLow = Math.max(0, compound.getInteger("FlowRSLow"));
+        flowRSHigh = Math.max(0, compound.getInteger("FlowRSHigh"));
         signal = compound.getInteger("Signal");
-        flowOverride = compound.getInteger("FlowOverride");
+        flowOverride = Math.max(0, compound.getInteger("FlowOverride"));
         flowOverridden = compound.getBoolean("FlowOverridden");
     }
 

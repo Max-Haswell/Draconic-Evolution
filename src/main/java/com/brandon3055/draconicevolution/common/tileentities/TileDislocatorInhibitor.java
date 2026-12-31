@@ -52,6 +52,7 @@ public class TileDislocatorInhibitor extends TileEntity implements IInventory {
 
     public void unregister() {
         DraconicEvolution.proxy.unregisterInhibitor(this);
+        registered = false;
     }
 
     public int getRange() {

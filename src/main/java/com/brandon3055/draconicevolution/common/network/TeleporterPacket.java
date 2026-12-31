@@ -19,6 +19,7 @@ import io.netty.buffer.ByteBuf;
 
 public class TeleporterPacket implements IMessage {
 
+    public static final int MAX_DESTINATIONS = 100;
     public static final int ADDDESTINATION = 0;
     public static final int REMOVEDESTINATION = 1;
     public static final int UPDATENAME = 2;
@@ -154,7 +155,7 @@ public class TeleporterPacket implements IMessage {
             }
 
             if (message.function == ADDDESTINATION) {
-                if (!isValidLocation(message.location)) return null;
+                if (list.tagCount() >= MAX_DESTINATIONS || !isValidLocation(message.location)) return null;
                 NBTTagCompound tag = new NBTTagCompound();
                 message.location.setDimentionName(
                         DraconicEvolution.proxy.getMCServer()

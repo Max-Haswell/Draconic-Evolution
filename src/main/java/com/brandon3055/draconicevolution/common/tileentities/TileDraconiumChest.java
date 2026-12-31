@@ -625,9 +625,15 @@ public class TileDraconiumChest extends TileEntity implements ISidedInventory, I
             for (int i = 0; i < tagList.tagCount(); i++) {
                 NBTTagCompound tag = tagList.getCompoundTagAt(i);
                 if (tag.hasKey("IS")) {
-                    items[tag.getShort("IS")] = ItemStack.loadItemStackFromNBT(tag);
+                    int slot = tag.getShort("IS");
+                    if (slot >= 0 && slot < items.length) {
+                        items[slot] = ItemStack.loadItemStackFromNBT(tag);
+                    }
                 } else if (tag.hasKey("CS")) {
-                    itemsCrafting[tag.getShort("CS")] = ItemStack.loadItemStackFromNBT(tag);
+                    int slot = tag.getShort("CS");
+                    if (slot >= 0 && slot < itemsCrafting.length) {
+                        itemsCrafting[slot] = ItemStack.loadItemStackFromNBT(tag);
+                    }
                 }
             }
         }

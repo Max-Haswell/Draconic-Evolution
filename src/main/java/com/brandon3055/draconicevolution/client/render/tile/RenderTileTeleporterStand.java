@@ -113,9 +113,11 @@ public class RenderTileTeleporterStand extends TileEntitySpecialRenderer {
             int selrctionOffset = ItemNBTHelper.getInteger(item, "SelectionOffset", 0);
             NBTTagCompound compound = item.getTagCompound();
             if (compound == null) compound = new NBTTagCompound();
-            NBTTagList list = (NBTTagList) compound.getTag("Locations");
-            if (list == null) list = new NBTTagList();
-            s = list.getCompoundTagAt(selected + selrctionOffset).getString("Name");
+            NBTTagList list = compound.getTagList("Locations", 10);
+            long selectedIndex = (long) selected + selrctionOffset;
+            if (selectedIndex >= 0 && selectedIndex < list.tagCount() && list.func_150303_d() == 10) {
+                s = list.getCompoundTagAt((int) selectedIndex).getString("Name");
+            }
         }
         if (s.isEmpty()) return;
 

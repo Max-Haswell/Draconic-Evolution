@@ -143,40 +143,42 @@ public class PortalHelper {
             if (!(tile instanceof TileDislocatorReceptacle receptacle)) {
                 return false;
             }
+            boolean previousUpdating = receptacle.updating;
             if (setPortalBlocks) {
                 receptacle.updating = true;
             }
 
-            for (int xDistance = 1; xDistance <= xSize; xDistance++) {
-                for (int yDistance = 1 - yOffset; yDistance <= ySize - yOffset; yDistance++) {
-                    int targetX = x + xDistance * startDir.offsetX + yDistance * plane.offsetX;
-                    int targetY = y + xDistance * startDir.offsetY + yDistance * plane.offsetY;
-                    int targetZ = z + xDistance * startDir.offsetZ + yDistance * plane.offsetZ;
-                    Block block = world.getBlock(targetX, targetY, targetZ);
+            try {
+                for (int xDistance = 1; xDistance <= xSize; xDistance++) {
+                    for (int yDistance = 1 - yOffset; yDistance <= ySize - yOffset; yDistance++) {
+                        int targetX = x + xDistance * startDir.offsetX + yDistance * plane.offsetX;
+                        int targetY = y + xDistance * startDir.offsetY + yDistance * plane.offsetY;
+                        int targetZ = z + xDistance * startDir.offsetZ + yDistance * plane.offsetZ;
+                        Block block = world.getBlock(targetX, targetY, targetZ);
 
-                    if (checkPortalBlocks) {
-                        if (!isPortal(block)) {
+                        if (checkPortalBlocks) {
+                            if (!isPortal(block)) {
+                                return false;
+                            }
+                        } else if (setPortalBlocks) {
+                            world.setBlock(targetX, targetY, targetZ, ModBlocks.portal);
+                            tile = world.getTileEntity(targetX, targetY, targetZ);
+                            if (tile instanceof TilePortalBlock portal) {
+                                portal.masterX = x;
+                                portal.masterY = y;
+                                portal.masterZ = z;
+                            }
+                        } else if (!world.isAirBlock(targetX, targetY, targetZ)) {
                             return false;
                         }
-                    } else if (setPortalBlocks) {
-                        world.setBlock(targetX, targetY, targetZ, ModBlocks.portal);
-                        tile = world.getTileEntity(targetX, targetY, targetZ);
-                        if (tile instanceof TilePortalBlock portal) {
-                            portal.masterX = x;
-                            portal.masterY = y;
-                            portal.masterZ = z;
-                        }
-                    } else if (!world.isAirBlock(targetX, targetY, targetZ)) {
-                        return false;
                     }
                 }
+                return true;
+            } finally {
+                if (setPortalBlocks) {
+                    receptacle.updating = previousUpdating;
+                }
             }
-
-            if (setPortalBlocks) {
-                receptacle.updating = false;
-            }
-
-            return true;
         }
 
         public void writeToNBT(NBTTagCompound compound) {

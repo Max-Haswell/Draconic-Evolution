@@ -31,8 +31,10 @@ public abstract class ContainerDataSync extends Container {
      */
     public Object sendObjectToClient(TileObjectSync tile, int index, Object object) {
         for (Object p : crafters) {
-            DraconicEvolution.network
-                    .sendTo(new TileObjectPacket(tile, References.INT_ID, index, object), (EntityPlayerMP) p);
+            if (p instanceof EntityPlayerMP) {
+                DraconicEvolution.network
+                        .sendTo(new TileObjectPacket(tile, References.INT_ID, index, object), (EntityPlayerMP) p);
+            }
         }
         return object;
     }
@@ -46,6 +48,14 @@ public abstract class ContainerDataSync extends Container {
     public Object sendObjectToServer(TileObjectSync tile, int index, Object object) {
         DraconicEvolution.network.sendToServer(new TileObjectPacket(tile, References.INT_ID, index, object));
         return object;
+    }
+
+    /**
+     * Returns whether this container intentionally accepts a command from the owning client.
+     * Server-to-client state synchronization must not be exposed as a client command by default.
+     */
+    public boolean canReceiveSyncDataFromClient(int index) {
+        return false;
     }
 
     /**

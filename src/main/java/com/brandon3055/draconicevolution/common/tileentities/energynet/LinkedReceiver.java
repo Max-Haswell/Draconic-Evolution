@@ -35,7 +35,12 @@ public class LinkedReceiver {
         this.connectionSide = connectionSide;
     }
 
+    private static boolean isValidSide(int side) {
+        return side >= 0 && side < ForgeDirection.VALID_DIRECTIONS.length;
+    }
+
     public boolean isStillValid(World world) {
+        if (!isValidSide(connectionSide)) return false;
         TileEntity tile = world.getTileEntity(xCoord, yCoord, zCoord);
         return tile instanceof IEnergyReceiver
                 && ((IEnergyReceiver) tile).canConnectEnergy(ForgeDirection.getOrientation(connectionSide));
@@ -85,6 +90,8 @@ public class LinkedReceiver {
         xCoord = compound.getInteger(tag + "_XCoord");
         yCoord = compound.getInteger(tag + "_YCoord");
         zCoord = compound.getInteger(tag + "_ZCoord");
-        connectionSide = compound.getInteger(tag + "_Side");
+        String sideKey = tag + "_Side";
+        int side = compound.hasKey(sideKey) ? compound.getInteger(sideKey) : ForgeDirection.UNKNOWN.ordinal();
+        connectionSide = isValidSide(side) ? side : ForgeDirection.UNKNOWN.ordinal();
     }
 }

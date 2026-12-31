@@ -99,7 +99,7 @@ public class GUITeleporter extends GuiScreen {
 
         super.drawScreen(x, y, f);
 
-        for (int i = 0; i < Math.min(12, locations.size()); i++) {
+        for (int i = 0; i < getVisibleLocationCount(); i++) {
             if (GuiHelper.isInRect(17, 6 + i * 11, 80, 10, x - posX, y - posY)) {
                 List l = new ArrayList();
                 l.add(StatCollector.translateToLocal("info.de.rightClickToTeleport.txt"));
@@ -112,7 +112,7 @@ public class GUITeleporter extends GuiScreen {
         int posX = (this.width - xSize) / 2;
         int posY = (this.height - ySize) / 2;
 
-        for (int i = 0; i < Math.min(12, locations.size()); i++) {
+        for (int i = 0; i < getVisibleLocationCount(); i++) {
             if (GuiHelper.isInRect(17, 6 + i * 11, 80, 10, x, y)) {
                 drawTexturedModalRect(posX + 19, posY + 5 + i * 11, 0, 188, 80, 10);
             }
@@ -165,7 +165,7 @@ public class GUITeleporter extends GuiScreen {
         float percent = locations.size() <= 12 ? 1f : 12F / (float) locations.size();
         int drawSize = (int) (percent * 99F);
         int space = 99 - drawSize;
-        float location = (float) selectionOffset / (float) (locations.size() - 12);
+        float location = locations.size() > 12 ? (float) selectionOffset / (float) (locations.size() - 12) : 0F;
         int yOffset = (int) (location * (float) space);
         drawTexturedModalRect(posX + 5, posY + 21 + yOffset, 182, 0, 11, drawSize);
         drawTexturedModalRect(posX + 5, posY + 21 + drawSize - 1 + yOffset, 182, 98, 11, 1);
@@ -226,7 +226,7 @@ public class GUITeleporter extends GuiScreen {
         }
 
         // Check for location or lock clicked
-        for (int i = 0; i < Math.min(12, locations.size()); i++) {
+        for (int i = 0; i < getVisibleLocationCount(); i++) {
             if (GuiHelper.isInRect(17, 6 + i * 11, 80, 10, x - posX, y - posY)) {
                 if (!(getLocationSafely(i + selectionOffset).getWriteProtected() && editingExisting) && button == 0) {
                     selected = i;
@@ -305,11 +305,11 @@ public class GUITeleporter extends GuiScreen {
     }
 
     private void updateButtons() {
-        if (locations.size() > 12) maxOffset = locations.size() - 12;
-        else maxOffset = 0;
-        if (selectionOffset > maxOffset) selectionOffset = maxOffset;
-        if (selected > locations.size() || selected < 0) selected = Math.max(locations.size() - 1, 0);
-        if ((selected + selectionOffset) + 1 > locations.size()) {
+        maxOffset = Math.max(0, locations.size() - 12);
+        selectionOffset = Math.max(0, Math.min(selectionOffset, maxOffset));
+        int maxSelect = Math.max(0, Math.min(locations.size() - 1, 11));
+        selected = Math.max(0, Math.min(selected, maxSelect));
+        if (locations.size() > 0 && selected + selectionOffset >= locations.size()) {
             selected = 0;
             selectionOffset = 0;
             DraconicEvolution.network
@@ -334,7 +334,8 @@ public class GUITeleporter extends GuiScreen {
             ((GuiButton) buttonList.get(0)).enabled = !textBeingEdited.getText().isEmpty();
             ((GuiButton) buttonList.get(0)).displayString = StatCollector.translateToLocal("button.de.commit.txt");
         }
-        if (locations.size() >= 100) ((GuiButton) buttonList.get(4)).enabled = false;
+        if (locations.size() >= TeleporterPacket.MAX_DESTINATIONS)
+            ((GuiButton) buttonList.get(4)).enabled = false;
         else if (!editingNew) ((GuiButton) buttonList.get(4)).enabled = true;
     }
 
@@ -619,7 +620,8 @@ public class GUITeleporter extends GuiScreen {
         NBTTagList list = compound.getTagList("Locations", 10);
         if (list.tagCount() > 0 && list.func_150303_d() != 10) return;
 
-        for (int i = 0; i < list.tagCount(); i++) {
+        int locationCount = Math.min(list.tagCount(), TeleporterPacket.MAX_DESTINATIONS);
+        for (int i = 0; i < locationCount; i++) {
             NBTTagCompound tagLocation = list.getCompoundTagAt(i);
             // TeleportLocation location = new TeleportLocation(tagLocation.getDouble("X"), tagLocation.getDouble("Y"),
             // tagLocation.getDouble("Z"), tagLocation.getInteger("Dimension"), tagLocation.getFloat("Pitch"),
@@ -640,6 +642,7 @@ public class GUITeleporter extends GuiScreen {
     }
 
     private void addCurrentLocationToList(String name) {
+        if (locations.size() >= TeleporterPacket.MAX_DESTINATIONS) return;
         Teleporter.TeleportLocation currentLocation = new Teleporter.TeleportLocation(
                 player.posX,
                 player.posY - 1.62,
@@ -650,6 +653,10 @@ public class GUITeleporter extends GuiScreen {
                 name);
         DraconicEvolution.network.sendToServer(new TeleporterPacket(currentLocation, TeleporterPacket.ADDDESTINATION));
         locations.add(currentLocation);
+    }
+
+    private int getVisibleLocationCount() {
+        return Math.max(0, Math.min(12, locations.size() - selectionOffset));
     }
 
     private Teleporter.TeleportLocation getLocationSafely(int index) {

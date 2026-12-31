@@ -1,6 +1,7 @@
 package com.brandon3055.draconicevolution.common.tileentities.energynet;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
@@ -292,7 +293,14 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
             if (worldObj.isRemote)
                 player.addChatComponentMessage(new ChatComponentTranslation("msg.de.outOfRange.txt"));
             return false;
-        } else if (linkedDevices.size() >= getMaxConnections()) {
+        }
+
+        // Binding an existing link is idempotent, even when the connection list is full.
+        for (LinkedEnergyDevice ld : linkedDevices) {
+            if (ld.xCoord == x && ld.yCoord == y && ld.zCoord == z) return true;
+        }
+
+        if (linkedDevices.size() >= getMaxConnections()) {
             if (worldObj.isRemote)
                 player.addChatComponentMessage(new ChatComponentTranslation("msg.de.maxConnections.txt"));
             return false;
@@ -305,10 +313,6 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
 
         if (callOther && worldObj.isRemote)
             player.addChatComponentMessage(new ChatComponentTranslation("msg.de.linked.txt"));
-
-        for (LinkedEnergyDevice ld : linkedDevices) {
-            if (ld.xCoord == x && ld.yCoord == y && ld.zCoord == z) return true;
-        }
 
         linkedDevices.add(new LinkedEnergyDevice(x, y, z));
         worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
@@ -381,10 +385,30 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
     public void readFromNBT(NBTTagCompound compound) {
         powerTier = compound.getByte("Type");
         this.updateStorage();
-        int linkCount = compound.getInteger("LinkCount");
-        linkedDevices = new ArrayList<LinkedEnergyDevice>();
-        for (int i = 0; i < linkCount; i++) {
-            linkedDevices.add(new LinkedEnergyDevice().readFromNBT(compound, "LinkedDevice_" + i));
+        // LinkCount is untrusted NBT. Read only complete entries that are actually present so a corrupt count cannot
+        // cause a huge allocation or a huge loop, while valid entries from older saves are not truncated to today's limit.
+        int requestedCount = Math.max(0, compound.getInteger("LinkCount"));
+        List<Integer> linkIndices = new ArrayList<Integer>();
+        String markerPrefix = "X_LinkedDevice_";
+        for (Object keyObject : compound.getKeySet()) {
+            if (!(keyObject instanceof String)) continue;
+            String key = (String) keyObject;
+            if (!key.startsWith(markerPrefix)) continue;
+            try {
+                int index = Integer.parseInt(key.substring(markerPrefix.length()));
+                String linkKey = "LinkedDevice_" + index;
+                if (index >= 0 && index < requestedCount && compound.getTag("Y_" + linkKey) != null
+                        && compound.getTag("Z_" + linkKey) != null) {
+                    linkIndices.add(index);
+                }
+            } catch (NumberFormatException ignored) {
+                // Ignore malformed link keys; other valid links can still be loaded.
+            }
+        }
+        Collections.sort(linkIndices);
+        linkedDevices = new ArrayList<LinkedEnergyDevice>(linkIndices.size());
+        for (int index : linkIndices) {
+            linkedDevices.add(new LinkedEnergyDevice().readFromNBT(compound, "LinkedDevice_" + index));
         }
         super.readFromNBT(compound);
         storage.readFromNBT(compound);

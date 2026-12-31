@@ -2,6 +2,7 @@ package com.brandon3055.draconicevolution.common.entity;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.nbt.NBTBase;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 import net.minecraftforge.common.IExtendedEntityProperties;
@@ -46,7 +47,12 @@ public class ExtendedPlayer implements IExtendedEntityProperties {
 
     @Override
     public void loadNBTData(NBTTagCompound compound) {
-        NBTTagCompound properties = (NBTTagCompound) compound.getTag(EXT_PROP_NAME);
+        NBTBase tag = compound == null ? null : compound.getTag(EXT_PROP_NAME);
+        if (!(tag instanceof NBTTagCompound)) {
+            spawnCount = 0;
+            return;
+        }
+        NBTTagCompound properties = (NBTTagCompound) tag;
         spawnCount = properties.getInteger("SpawnCount");
     }
 

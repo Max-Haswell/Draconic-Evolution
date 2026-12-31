@@ -1,6 +1,10 @@
 package com.brandon3055.draconicevolution.common.network;
 
-import net.minecraft.client.Minecraft;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraft.world.World;
+
+import com.brandon3055.draconicevolution.DraconicEvolution;
 
 import com.brandon3055.draconicevolution.common.container.ContainerDataSync;
 import com.brandon3055.draconicevolution.common.lib.References;
@@ -80,23 +84,20 @@ public class TileObjectPacket implements IMessage {
         @Override
         public IMessage onMessage(TileObjectPacket message, MessageContext ctx) {
             if (ctx.side == Side.CLIENT) {
-                if (Minecraft.getMinecraft().thePlayer == null) return null;
+                if (DraconicEvolution.proxy == null) return null;
+                EntityPlayer player = DraconicEvolution.proxy.getClientPlayer();
+                if (player == null) return null;
                 if (message.isContainerPacket) {
-                    ContainerDataSync container = Minecraft.getMinecraft().thePlayer.openContainer
-                                    instanceof ContainerDataSync
-                            ? (ContainerDataSync) Minecraft.getMinecraft().thePlayer.openContainer
-                            : null;
-                    if (container == null || !(message.object instanceof Integer)) return null;
-                    container.receiveSyncData(message.index, (Integer) message.object);
+                    if (!(player.openContainer instanceof ContainerDataSync)
+                            || !(message.object instanceof Integer))
+                        return null;
+                    ((ContainerDataSync) player.openContainer).receiveSyncData(message.index, (Integer) message.object);
                 } else {
-                    if (Minecraft.getMinecraft().theWorld == null) return null;
-                    TileObjectSync tile = Minecraft.getMinecraft().theWorld
-                                    .getTileEntity(message.x, message.y, message.z) instanceof TileObjectSync
-                            ? (TileObjectSync) Minecraft.getMinecraft().theWorld
-                                    .getTileEntity(message.x, message.y, message.z)
-                            : null;
-                    if (tile == null) return null;
-                    tile.receiveObjectFromServer(message.index, message.object);
+                    World world = DraconicEvolution.proxy.getClientWorld();
+                    if (world == null) return null;
+                    TileEntity tileEntity = world.getTileEntity(message.x, message.y, message.z);
+                    if (!(tileEntity instanceof TileObjectSync)) return null;
+                    ((TileObjectSync) tileEntity).receiveObjectFromServer(message.index, message.object);
                 }
             } else {
                 if (message.dataType != References.INT_ID || !(message.object instanceof Integer)) return null;
@@ -105,7 +106,8 @@ public class TileObjectPacket implements IMessage {
                                     instanceof ContainerDataSync
                             ? (ContainerDataSync) ctx.getServerHandler().playerEntity.openContainer
                             : null;
-                    if (container == null || !container.canInteractWith(ctx.getServerHandler().playerEntity))
+                    if (container == null || !container.canInteractWith(ctx.getServerHandler().playerEntity)
+                            || !container.canReceiveSyncDataFromClient(message.index))
                         return null;
                     container.receiveSyncData(message.index, (Integer) message.object);
                 } else {

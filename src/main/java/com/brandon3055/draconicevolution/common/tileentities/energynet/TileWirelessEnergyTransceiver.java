@@ -1,6 +1,7 @@
 package com.brandon3055.draconicevolution.common.tileentities.energynet;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 
@@ -138,32 +139,25 @@ public class TileWirelessEnergyTransceiver extends TileRemoteEnergyBase {
     }
 
     public void linkDevice(int x, int y, int z, int side, EntityPlayer player, String mode) {
-        TileEntity target = worldObj.getTileEntity(x, y, z);
-        if (!(target instanceof IEnergyReceiver)) {
-            player.addChatComponentMessage(new ChatComponentText("Unknown Error occurred [Invalid Tile]"));
-            return;
-        }
+        boolean bind = Wrench.BIND_MODE.equals(mode);
+        boolean unbind = Wrench.UNBIND_MODE.equals(mode);
+        if (!bind && !unbind) return;
 
-        IEnergyReceiver receiver = (IEnergyReceiver) target;
+        if (bind) {
+            TileEntity target = worldObj.getTileEntity(x, y, z);
+            if (!(target instanceof IEnergyReceiver)) {
+                player.addChatComponentMessage(new ChatComponentText("Unknown Error occurred [Invalid Tile]"));
+                return;
+            }
 
-        if (!receiver.canConnectEnergy(ForgeDirection.getOrientation(side))) {
-            player.addChatComponentMessage(new ChatComponentTranslation("msg.de.wrongSide.txt"));
-            return;
-        }
+            IEnergyReceiver receiver = (IEnergyReceiver) target;
+            if (side < 0 || side >= ForgeDirection.VALID_DIRECTIONS.length
+                    || !receiver.canConnectEnergy(ForgeDirection.getOrientation(side))) {
+                player.addChatComponentMessage(new ChatComponentTranslation("msg.de.wrongSide.txt"));
+                return;
+            }
 
-        if (receiverList.size() >= getmaxWirelessConnections()) {
-            player.addChatComponentMessage(new ChatComponentTranslation("msg.de.maxConnections.txt"));
-            return;
-        }
-
-        if (Utils.getDistanceAtoB(xCoord, yCoord, zCoord, x, y, z) > (powerTier == 0 ? 15 : 30)) {
-            player.addChatComponentMessage(new ChatComponentTranslation("msg.de.outOfRange.txt"));
-            return;
-        }
-
-        if (mode.equals(Wrench.BIND_MODE)) {
             LinkedReceiver r = new LinkedReceiver(x, y, z, side);
-
             for (LinkedReceiver r2 : receiverList) {
                 if (r.xCoord == r2.xCoord && r.yCoord == r2.yCoord
                         && r.zCoord == r2.zCoord
@@ -172,21 +166,34 @@ public class TileWirelessEnergyTransceiver extends TileRemoteEnergyBase {
                     return;
                 }
             }
+
+            if (receiverList.size() >= getmaxWirelessConnections()) {
+                player.addChatComponentMessage(new ChatComponentTranslation("msg.de.maxConnections.txt"));
+                return;
+            }
+
+            if (Utils.getDistanceAtoB(xCoord, yCoord, zCoord, x, y, z) > (powerTier == 0 ? 15 : 30)) {
+                player.addChatComponentMessage(new ChatComponentTranslation("msg.de.outOfRange.txt"));
+                return;
+            }
+
             receiverList.add(r);
             player.addChatComponentMessage(new ChatComponentTranslation("msg.de.linked.txt"));
             worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
-        } else if (mode.equals(Wrench.UNBIND_MODE)) {
-            Iterator<LinkedReceiver> iterator = receiverList.iterator();
-            while (iterator.hasNext()) {
-                LinkedReceiver linkedReceiver = iterator.next();
-                if (x == linkedReceiver.xCoord && y == linkedReceiver.yCoord
-                        && z == linkedReceiver.zCoord
-                        && side == linkedReceiver.connectionSide) {
-                    player.addChatComponentMessage(new ChatComponentTranslation("msg.de.unLinked.txt"));
-                    iterator.remove();
-                    worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
-                    return;
-                }
+            return;
+        }
+
+        // Unbinding must remain possible when the list is full or the target is no longer valid.
+        Iterator<LinkedReceiver> iterator = receiverList.iterator();
+        while (iterator.hasNext()) {
+            LinkedReceiver linkedReceiver = iterator.next();
+            if (x == linkedReceiver.xCoord && y == linkedReceiver.yCoord
+                    && z == linkedReceiver.zCoord
+                    && side == linkedReceiver.connectionSide) {
+                player.addChatComponentMessage(new ChatComponentTranslation("msg.de.unLinked.txt"));
+                iterator.remove();
+                worldObj.markBlockForUpdate(xCoord, yCoord, zCoord);
+                return;
             }
         }
     }
@@ -201,12 +208,34 @@ public class TileWirelessEnergyTransceiver extends TileRemoteEnergyBase {
     @Override
     public void readFromNBT(NBTTagCompound compound) {
         super.readFromNBT(compound);
-        int count = compound.getInteger("Receiver_Count");
+        // Receiver entries are flat fields named "<index>_XCoord", etc. Discover the entries instead of trusting
+        // Receiver_Count, and retain complete legacy entries even if this tier currently allows fewer connections.
+        int requestedCount = Math.max(0, compound.getInteger("Receiver_Count"));
+        List<Integer> receiverIndices = new ArrayList<Integer>();
+        String coordinateSuffix = "_XCoord";
+        for (Object keyObject : compound.getKeySet()) {
+            if (!(keyObject instanceof String)) continue;
+            String key = (String) keyObject;
+            if (!key.endsWith(coordinateSuffix)) continue;
+            String prefix = key.substring(0, key.length() - coordinateSuffix.length());
+            try {
+                int index = Integer.parseInt(prefix);
+                String receiverKey = prefix + "_";
+                if (index >= 0 && index < requestedCount && compound.getTag(receiverKey + "YCoord") != null
+                        && compound.getTag(receiverKey + "ZCoord") != null
+                        && compound.getTag(receiverKey + "Side") != null) {
+                    receiverIndices.add(index);
+                }
+            } catch (NumberFormatException ignored) {
+                // Ignore unrelated or malformed numeric keys.
+            }
+        }
+        Collections.sort(receiverIndices);
         receiverList.clear();
-        for (int i = 0; i < count; i++) {
-            LinkedReceiver r = new LinkedReceiver();
-            r.readFromNBT(compound, String.valueOf(i));
-            receiverList.add(r);
+        for (int index : receiverIndices) {
+            LinkedReceiver receiver = new LinkedReceiver();
+            receiver.readFromNBT(compound, String.valueOf(index));
+            receiverList.add(receiver);
         }
     }
 

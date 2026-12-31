@@ -63,14 +63,18 @@ public class TilePlayerDetectorAdvanced extends TileEntity implements IInventory
     private boolean shouldEmit() {
         findEntities();
 
+        boolean detected = false;
         for (EntityLivingBase entity : entityList) {
             if (!(entity instanceof EntityPlayer)) {
-                return false;
+                continue;
             }
             String name = entity.getCommandSenderName();
-            return (isInWhiteListMode == isPlayerListed(name)) != isOutputInverted;
+            if (isInWhiteListMode == isPlayerListed(name)) {
+                detected = true;
+                break;
+            }
         }
-        return isOutputInverted;
+        return detected != isOutputInverted;
     }
 
     private void findEntities() {
