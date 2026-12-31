@@ -30,6 +30,6 @@ if (( rc != 0 )); then
   exit "$rc"
 fi
 
-git diff --binary > /tmp/de-spotless.diff
-emit_chunks /tmp/de-spotless.diff DE_SPOTLESS_B64
+git diff --binary | gzip -9 > /tmp/de-spotless.diff.gz
+emit_chunks /tmp/de-spotless.diff.gz DE_SPOTLESS_B64
 exit 1
