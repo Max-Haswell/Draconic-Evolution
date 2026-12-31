@@ -16,8 +16,8 @@ public final class NBTTagCompoundHelper {
     private NBTTagCompoundHelper() {}
 
     /**
-     * Returns the keys in a compound without relying on the newer getKeySet API.
-     * The field names cover both the development and production mappings.
+     * Returns the keys in a compound without relying on the newer getKeySet API. The field names cover both the
+     * development and production mappings.
      */
     public static Iterable<?> getKeys(NBTTagCompound compound) {
         if (compound == null) return Collections.emptyList();

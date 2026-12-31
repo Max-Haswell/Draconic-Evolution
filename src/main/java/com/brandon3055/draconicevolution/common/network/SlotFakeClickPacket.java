@@ -39,8 +39,7 @@ public class SlotFakeClickPacket implements IMessage {
 
         @Override
         public IMessage onMessage(SlotFakeClickPacket message, MessageContext ctx) {
-            if (!(ctx
-                    .getServerHandler().playerEntity.openContainer instanceof ContainerDislocatorInhibitor container)
+            if (!(ctx.getServerHandler().playerEntity.openContainer instanceof ContainerDislocatorInhibitor container)
                     || !container.canInteractWith(ctx.getServerHandler().playerEntity)) {
                 return null;
             }

@@ -42,8 +42,10 @@ public class PlayerDetectorStringPacket implements IMessage {
                 return null;
             }
             TilePlayerDetectorAdvanced detector = container.getDetector();
-            if (detector == null || message.index < 0 || message.index >= detector.names.length
-                    || message.name == null || message.name.length() > 40)
+            if (detector == null || message.index < 0
+                    || message.index >= detector.names.length
+                    || message.name == null
+                    || message.name.length() > 40)
                 return null;
             detector.setName(message.index, message.name);
             return null;

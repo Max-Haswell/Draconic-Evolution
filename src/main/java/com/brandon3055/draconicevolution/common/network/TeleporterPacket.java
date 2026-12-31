@@ -216,7 +216,8 @@ public class TeleporterPacket implements IMessage {
 
             if (message.function == UPDATENAME) {
                 if (!canEdit(list, message.data) || message.location == null
-                        || message.location.getName().isEmpty() || message.location.getName().length() > 40)
+                        || message.location.getName().isEmpty()
+                        || message.location.getName().length() > 40)
                     return null;
                 list.getCompoundTagAt(message.data).setString("Name", message.location.getName());
                 compound.setTag("Locations", list);
@@ -241,8 +242,10 @@ public class TeleporterPacket implements IMessage {
                 int index = selected + selectionOffset;
                 if (message.dataB) // up
                 {
-                    if (selected > 0 && isValidIndex(list, index) && isValidIndex(list, index - 1)
-                            && canEdit(list, index) && canEdit(list, index - 1)) {
+                    if (selected > 0 && isValidIndex(list, index)
+                            && isValidIndex(list, index - 1)
+                            && canEdit(list, index)
+                            && canEdit(list, index - 1)) {
                         NBTTagCompound temp = list.getCompoundTagAt(selected + selectionOffset);
                         list.func_150304_a(
                                 selected + selectionOffset,
@@ -254,8 +257,10 @@ public class TeleporterPacket implements IMessage {
                     }
                 } else // down
                 {
-                    if (selected < maxSelect && isValidIndex(list, index) && isValidIndex(list, index + 1)
-                            && canEdit(list, index) && canEdit(list, index + 1)) {
+                    if (selected < maxSelect && isValidIndex(list, index)
+                            && isValidIndex(list, index + 1)
+                            && canEdit(list, index)
+                            && canEdit(list, index + 1)) {
                         NBTTagCompound temp = list.getCompoundTagAt(selected + selectionOffset);
                         list.func_150304_a(
                                 selected + selectionOffset,
@@ -279,10 +284,7 @@ public class TeleporterPacket implements IMessage {
                     } else break;
                 }
                 long newFuel = (long) fuel + (long) ConfigHandler.teleporterUsesPerPearl * count;
-                ItemNBTHelper.setInteger(
-                        teleporter,
-                        "Fuel",
-                        (int) Math.max(0, Math.min(Integer.MAX_VALUE, newFuel)));
+                ItemNBTHelper.setInteger(teleporter, "Fuel", (int) Math.max(0, Math.min(Integer.MAX_VALUE, newFuel)));
             }
 
             if (message.function == CHANGESELECTION) {
@@ -308,15 +310,18 @@ public class TeleporterPacket implements IMessage {
         }
 
         private static boolean isValidLocation(Teleporter.TeleportLocation location) {
-            if (location == null || location.getName().isEmpty() || location.getName().length() > 40
+            if (location == null || location.getName().isEmpty()
+                    || location.getName().length() > 40
                     || !isFinite(location.getXCoord())
-                    || !isFinite(location.getYCoord()) || !isFinite(location.getZCoord())
-                    || Float.isNaN(location.getPitch()) || Float.isInfinite(location.getPitch())
-                    || Float.isNaN(location.getYaw()) || Float.isInfinite(location.getYaw()))
+                    || !isFinite(location.getYCoord())
+                    || !isFinite(location.getZCoord())
+                    || Float.isNaN(location.getPitch())
+                    || Float.isInfinite(location.getPitch())
+                    || Float.isNaN(location.getYaw())
+                    || Float.isInfinite(location.getYaw()))
                 return false;
             return DraconicEvolution.proxy.getMCServer() != null
-                    && DraconicEvolution.proxy.getMCServer()
-                            .worldServerForDimension(location.getDimension()) != null;
+                    && DraconicEvolution.proxy.getMCServer().worldServerForDimension(location.getDimension()) != null;
         }
 
         private static boolean isFinite(double value) {

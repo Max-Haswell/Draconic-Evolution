@@ -80,10 +80,7 @@ public class GUIManual extends GUIScrollingBase implements GuiYesNoCallback {
     @Override
     public void initGui() {
         super.initGui();
-        String currentLang = Minecraft.getMinecraft()
-                .getLanguageManager()
-                .getCurrentLanguage()
-                .getLanguageCode();
+        String currentLang = Minecraft.getMinecraft().getLanguageManager().getCurrentLanguage().getLanguageCode();
         if (!currentLang.equals(lang) || pageList.isEmpty()) loadPages();
         if (previousScale == -1) adjustGuiScale();
 

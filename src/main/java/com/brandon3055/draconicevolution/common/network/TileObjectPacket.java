@@ -5,7 +5,6 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 
 import com.brandon3055.draconicevolution.DraconicEvolution;
-
 import com.brandon3055.draconicevolution.common.container.ContainerDataSync;
 import com.brandon3055.draconicevolution.common.lib.References;
 import com.brandon3055.draconicevolution.common.tileentities.TileObjectSync;
@@ -88,8 +87,7 @@ public class TileObjectPacket implements IMessage {
                 EntityPlayer player = DraconicEvolution.proxy.getClientPlayer();
                 if (player == null) return null;
                 if (message.isContainerPacket) {
-                    if (!(player.openContainer instanceof ContainerDataSync)
-                            || !(message.object instanceof Integer))
+                    if (!(player.openContainer instanceof ContainerDataSync) || !(message.object instanceof Integer))
                         return null;
                     ((ContainerDataSync) player.openContainer).receiveSyncData(message.index, (Integer) message.object);
                 } else {
@@ -102,22 +100,22 @@ public class TileObjectPacket implements IMessage {
             } else {
                 if (message.dataType != References.INT_ID || !(message.object instanceof Integer)) return null;
                 if (message.isContainerPacket) {
-                    ContainerDataSync container = ctx.getServerHandler().playerEntity.openContainer
-                                    instanceof ContainerDataSync
-                            ? (ContainerDataSync) ctx.getServerHandler().playerEntity.openContainer
-                            : null;
+                    ContainerDataSync container = ctx
+                            .getServerHandler().playerEntity.openContainer instanceof ContainerDataSync
+                                    ? (ContainerDataSync) ctx.getServerHandler().playerEntity.openContainer
+                                    : null;
                     if (container == null || !container.canInteractWith(ctx.getServerHandler().playerEntity)
                             || !container.canReceiveSyncDataFromClient(message.index))
                         return null;
                     container.receiveSyncData(message.index, (Integer) message.object);
                 } else {
                     TileObjectSync tile = ctx.getServerHandler().playerEntity.worldObj
-                                    .getTileEntity(message.x, message.y, message.z) instanceof TileObjectSync
-                            ? (TileObjectSync) ctx.getServerHandler().playerEntity.worldObj
-                                    .getTileEntity(message.x, message.y, message.z)
-                            : null;
-                    if (tile == null || ctx.getServerHandler().playerEntity.getDistanceSq(
-                            tile.xCoord + 0.5, tile.yCoord + 0.5, tile.zCoord + 0.5) > 64)
+                            .getTileEntity(message.x, message.y, message.z) instanceof TileObjectSync
+                                    ? (TileObjectSync) ctx.getServerHandler().playerEntity.worldObj
+                                            .getTileEntity(message.x, message.y, message.z)
+                                    : null;
+                    if (tile == null || ctx.getServerHandler().playerEntity
+                            .getDistanceSq(tile.xCoord + 0.5, tile.yCoord + 0.5, tile.zCoord + 0.5) > 64)
                         return null;
                     tile.receiveObjectFromClient(message.index, message.object);
                 }

@@ -222,7 +222,8 @@ public class TileWirelessEnergyTransceiver extends TileRemoteEnergyBase {
             try {
                 int index = Integer.parseInt(prefix);
                 String receiverKey = prefix + "_";
-                if (index >= 0 && index < requestedCount && compound.getTag(receiverKey + "YCoord") != null
+                if (index >= 0 && index < requestedCount
+                        && compound.getTag(receiverKey + "YCoord") != null
                         && compound.getTag(receiverKey + "ZCoord") != null
                         && compound.getTag(receiverKey + "Side") != null) {
                     receiverIndices.add(index);

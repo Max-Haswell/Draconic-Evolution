@@ -387,7 +387,8 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
         powerTier = compound.getByte("Type");
         this.updateStorage();
         // LinkCount is untrusted NBT. Read only complete entries that are actually present so a corrupt count cannot
-        // cause a huge allocation or a huge loop, while valid entries from older saves are not truncated to today's limit.
+        // cause a huge allocation or a huge loop, while valid entries from older saves are not truncated to today's
+        // limit.
         int requestedCount = Math.max(0, compound.getInteger("LinkCount"));
         List<Integer> linkIndices = new ArrayList<Integer>();
         String markerPrefix = "X_LinkedDevice_";
@@ -398,7 +399,8 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
             try {
                 int index = Integer.parseInt(key.substring(markerPrefix.length()));
                 String linkKey = "LinkedDevice_" + index;
-                if (index >= 0 && index < requestedCount && compound.getTag("Y_" + linkKey) != null
+                if (index >= 0 && index < requestedCount
+                        && compound.getTag("Y_" + linkKey) != null
                         && compound.getTag("Z_" + linkKey) != null) {
                     linkIndices.add(index);
                 }

@@ -67,10 +67,12 @@ public class ItemConfigPacket implements IMessage {
         public IMessage onMessage(ItemConfigPacket message, MessageContext ctx) {
             EntityPlayer player = ctx.getServerHandler().playerEntity;
 
-            if (!(player.openContainer instanceof ContainerAdvTool container)
-                    || !container.canInteractWith(player) || container.inventoryItemSlot != message.slot
-                    || message.slot >= player.inventory.getSizeInventory() || message.slot < 0
-                    || message.name == null || message.name.length() > 40)
+            if (!(player.openContainer instanceof ContainerAdvTool container) || !container.canInteractWith(player)
+                    || container.inventoryItemSlot != message.slot
+                    || message.slot >= player.inventory.getSizeInventory()
+                    || message.slot < 0
+                    || message.name == null
+                    || message.name.length() > 40)
                 return null;
 
             ItemStack stack = player.inventory.getStackInSlot(message.slot);

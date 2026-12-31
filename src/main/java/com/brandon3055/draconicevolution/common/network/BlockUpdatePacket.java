@@ -38,7 +38,8 @@ public class BlockUpdatePacket implements IMessage {
         @Override
         public IMessage onMessage(BlockUpdatePacket message, MessageContext ctx) {
             if (message.y < 0 || message.y > 255
-                    || ctx.getServerHandler().playerEntity.getDistanceSq(message.x + 0.5, message.y + 0.5, message.z + 0.5) > 64)
+                    || ctx.getServerHandler().playerEntity
+                            .getDistanceSq(message.x + 0.5, message.y + 0.5, message.z + 0.5) > 64)
                 return null;
             ctx.getServerHandler().playerEntity.playerNetServerHandler.sendPacket(
                     new S23PacketBlockChange(

@@ -265,8 +265,7 @@ public class Potentiometer extends BlockDE {
             if (!player.isSneaking()) potentiometer.increasePower();
             else potentiometer.decreasePower();
 
-            if (world.isRemote)
-                player.addChatMessage(new ChatComponentText(String.valueOf(potentiometer.getPower())));
+            if (world.isRemote) player.addChatMessage(new ChatComponentText(String.valueOf(potentiometer.getPower())));
             world.markBlockRangeForRenderUpdate(x, y, z, x, y, z);
         } else System.out.println("Invalid tile");
         return true;

@@ -140,7 +140,9 @@ public class InventoryTool implements IInventory {
     }
 
     private ItemStack getItem() {
-        if (player != null && slot >= 0 && slot < player.inventory.getSizeInventory() && inventoryItem != null
+        if (player != null && slot >= 0
+                && slot < player.inventory.getSizeInventory()
+                && inventoryItem != null
                 && player.inventory.getStackInSlot(slot) != null
                 && player.inventory.getStackInSlot(slot).getItem() == inventoryItem.getItem()) {
             return player.inventory.getStackInSlot(slot);

@@ -51,8 +51,8 @@ public abstract class ContainerDataSync extends Container {
     }
 
     /**
-     * Returns whether this container intentionally accepts a command from the owning client.
-     * Server-to-client state synchronization must not be exposed as a client command by default.
+     * Returns whether this container intentionally accepts a command from the owning client. Server-to-client state
+     * synchronization must not be exposed as a client command by default.
      */
     public boolean canReceiveSyncDataFromClient(int index) {
         return false;

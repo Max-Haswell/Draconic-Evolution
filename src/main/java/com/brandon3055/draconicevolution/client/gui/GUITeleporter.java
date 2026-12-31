@@ -334,8 +334,7 @@ public class GUITeleporter extends GuiScreen {
             ((GuiButton) buttonList.get(0)).enabled = !textBeingEdited.getText().isEmpty();
             ((GuiButton) buttonList.get(0)).displayString = StatCollector.translateToLocal("button.de.commit.txt");
         }
-        if (locations.size() >= TeleporterPacket.MAX_DESTINATIONS)
-            ((GuiButton) buttonList.get(4)).enabled = false;
+        if (locations.size() >= TeleporterPacket.MAX_DESTINATIONS) ((GuiButton) buttonList.get(4)).enabled = false;
         else if (!editingNew) ((GuiButton) buttonList.get(4)).enabled = true;
     }
 

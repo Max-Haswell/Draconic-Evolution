@@ -105,10 +105,7 @@ public class TeleporterMKI extends ItemDE {
                     ItemNBTHelper.setFloat(stack, "Pitch", player.rotationPitch);
                     ItemNBTHelper.setInteger(stack, "Dimension", player.dimension);
                     ItemNBTHelper.setBoolean(stack, "IsSet", true);
-                    ItemNBTHelper.setString(
-                            stack,
-                            "DimentionName",
-                            world.provider.getDimensionName());
+                    ItemNBTHelper.setString(stack, "DimentionName", world.provider.getDimensionName());
                 }
                 return stack;
             } else
@@ -176,8 +173,7 @@ public class TeleporterMKI extends ItemDE {
     }
 
     public Teleporter.TeleportLocation getLocation(ItemStack stack) {
-        if (stack == null || stack.getTagCompound() == null
-                || !ItemNBTHelper.getBoolean(stack, "IsSet", false))
+        if (stack == null || stack.getTagCompound() == null || !ItemNBTHelper.getBoolean(stack, "IsSet", false))
             return null;
 
         Teleporter.TeleportLocation location = new Teleporter.TeleportLocation();

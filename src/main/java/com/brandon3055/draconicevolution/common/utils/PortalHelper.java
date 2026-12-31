@@ -106,10 +106,17 @@ public class PortalHelper {
         }
 
         public boolean isValid() {
-            return xSize > 0 && xSize <= MAXIMUM_PORTAL_SIZE && ySize > 0 && ySize <= MAXIMUM_PORTAL_SIZE
-                    && yOffset > 0 && yOffset <= ySize && startDir != null && plane != null
-                    && startDir != ForgeDirection.UNKNOWN && plane != ForgeDirection.UNKNOWN
-                    && startDir != plane && startDir != plane.getOpposite();
+            return xSize > 0 && xSize <= MAXIMUM_PORTAL_SIZE
+                    && ySize > 0
+                    && ySize <= MAXIMUM_PORTAL_SIZE
+                    && yOffset > 0
+                    && yOffset <= ySize
+                    && startDir != null
+                    && plane != null
+                    && startDir != ForgeDirection.UNKNOWN
+                    && plane != ForgeDirection.UNKNOWN
+                    && startDir != plane
+                    && startDir != plane.getOpposite();
         }
 
         public boolean checkFrameIsValid(World world, int x, int y, int z) {

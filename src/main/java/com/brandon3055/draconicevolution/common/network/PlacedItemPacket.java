@@ -59,8 +59,11 @@ public class PlacedItemPacket implements IMessage {
             EntityPlayer player = ctx.getServerHandler().playerEntity;
             World world = player.worldObj;
             ItemStack heldStack = player.getHeldItem();
-            if (message.side < 0 || message.side >= ForgeDirection.VALID_DIRECTIONS.length || message.blockY < 0
-                    || message.blockY > 255 || heldStack == null || heldStack.stackSize <= 0
+            if (message.side < 0 || message.side >= ForgeDirection.VALID_DIRECTIONS.length
+                    || message.blockY < 0
+                    || message.blockY > 255
+                    || heldStack == null
+                    || heldStack.stackSize <= 0
                     || !ModBlocks.isEnabled(ModBlocks.placedItem))
                 return null;
 
@@ -68,8 +71,11 @@ public class PlacedItemPacket implements IMessage {
             long targetX = (long) message.blockX + dir.offsetX;
             long targetY = (long) message.blockY + dir.offsetY;
             long targetZ = (long) message.blockZ + dir.offsetZ;
-            if (targetX < Integer.MIN_VALUE || targetX > Integer.MAX_VALUE || targetZ < Integer.MIN_VALUE
-                    || targetZ > Integer.MAX_VALUE || targetY < 0 || targetY > 255
+            if (targetX < Integer.MIN_VALUE || targetX > Integer.MAX_VALUE
+                    || targetZ < Integer.MIN_VALUE
+                    || targetZ > Integer.MAX_VALUE
+                    || targetY < 0
+                    || targetY > 255
                     || player.getDistanceSq(message.blockX + 0.5, message.blockY + 0.5, message.blockZ + 0.5) > 64
                     || world.getBlock(message.blockX, message.blockY, message.blockZ) == Blocks.air)
                 return null;

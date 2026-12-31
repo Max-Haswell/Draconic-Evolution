@@ -67,64 +67,64 @@ public class ParticleGenPacket implements IMessage {
                 case 0 -> particleGenerator.red = TileParticleGenerator.limit(message.value, 0, 255);
                 case 1 -> particleGenerator.green = TileParticleGenerator.limit(message.value, 0, 255);
                 case 2 -> particleGenerator.blue = TileParticleGenerator.limit(message.value, 0, 255);
-                case 3 -> particleGenerator.motionX = (float) TileParticleGenerator.limit(
-                        (double) message.value / 1000D, -5D, 5D);
-                case 4 -> particleGenerator.motionY = (float) TileParticleGenerator.limit(
-                        (double) message.value / 1000D, -5D, 5D);
-                case 5 -> particleGenerator.motionZ = (float) TileParticleGenerator.limit(
-                        (double) message.value / 1000D, -5D, 5D);
-                case 6 -> particleGenerator.scale = (float) TileParticleGenerator.limit(
-                        (double) message.value / 100D, 0.01D, 50D);
+                case 3 -> particleGenerator.motionX = (float) TileParticleGenerator
+                        .limit((double) message.value / 1000D, -5D, 5D);
+                case 4 -> particleGenerator.motionY = (float) TileParticleGenerator
+                        .limit((double) message.value / 1000D, -5D, 5D);
+                case 5 -> particleGenerator.motionZ = (float) TileParticleGenerator
+                        .limit((double) message.value / 1000D, -5D, 5D);
+                case 6 -> particleGenerator.scale = (float) TileParticleGenerator
+                        .limit((double) message.value / 100D, 0.01D, 50D);
                 case 7 -> particleGenerator.life = TileParticleGenerator.limit(message.value, 0, 1000);
                 case 10 -> particleGenerator.randomRed = TileParticleGenerator.limit(message.value, 0, 255);
                 case 11 -> particleGenerator.randomGreen = TileParticleGenerator.limit(message.value, 0, 255);
                 case 12 -> particleGenerator.randomBlue = TileParticleGenerator.limit(message.value, 0, 255);
-                case 13 -> particleGenerator.randomMotionX = (float) TileParticleGenerator.limit(
-                        (double) message.value / 1000D, -5D, 5D);
-                case 14 -> particleGenerator.randomMotionY = (float) TileParticleGenerator.limit(
-                        (double) message.value / 1000D, -5D, 5D);
-                case 15 -> particleGenerator.randomMotionZ = (float) TileParticleGenerator.limit(
-                        (double) message.value / 1000D, -5D, 5D);
-                case 16 -> particleGenerator.randomScale = (float) TileParticleGenerator.limit(
-                        (double) message.value / 100D, 0D, 50D);
+                case 13 -> particleGenerator.randomMotionX = (float) TileParticleGenerator
+                        .limit((double) message.value / 1000D, -5D, 5D);
+                case 14 -> particleGenerator.randomMotionY = (float) TileParticleGenerator
+                        .limit((double) message.value / 1000D, -5D, 5D);
+                case 15 -> particleGenerator.randomMotionZ = (float) TileParticleGenerator
+                        .limit((double) message.value / 1000D, -5D, 5D);
+                case 16 -> particleGenerator.randomScale = (float) TileParticleGenerator
+                        .limit((double) message.value / 100D, 0D, 50D);
                 case 17 -> particleGenerator.randomLife = TileParticleGenerator.limit(message.value, 0, 1000);
-                case 20 -> particleGenerator.spawnX = (float) TileParticleGenerator.limit(
-                        (double) message.value / 10D, -50D, 50D);
-                case 21 -> particleGenerator.spawnY = (float) TileParticleGenerator.limit(
-                        (double) message.value / 10D, -50D, 50D);
-                case 22 -> particleGenerator.spawnZ = (float) TileParticleGenerator.limit(
-                        (double) message.value / 10D, -50D, 50D);
+                case 20 -> particleGenerator.spawnX = (float) TileParticleGenerator
+                        .limit((double) message.value / 10D, -50D, 50D);
+                case 21 -> particleGenerator.spawnY = (float) TileParticleGenerator
+                        .limit((double) message.value / 10D, -50D, 50D);
+                case 22 -> particleGenerator.spawnZ = (float) TileParticleGenerator
+                        .limit((double) message.value / 10D, -50D, 50D);
                 case 23 -> particleGenerator.spawnRate = TileParticleGenerator.limit(message.value, 1, 200);
                 case 24 -> particleGenerator.fade = TileParticleGenerator.limit(message.value, 0, 100);
-                case 25 -> particleGenerator.gravity = (float) TileParticleGenerator.limit(
-                        (double) message.value / 1000D, -5D, 5D);
-                case 30 -> particleGenerator.randomSpawnX = (float) TileParticleGenerator.limit(
-                        (double) message.value / 10D, -50D, 50D);
-                case 31 -> particleGenerator.randomSpawnY = (float) TileParticleGenerator.limit(
-                        (double) message.value / 10D, -50D, 50D);
-                case 32 -> particleGenerator.randomSpawnZ = (float) TileParticleGenerator.limit(
-                        (double) message.value / 10D, -50D, 50D);
+                case 25 -> particleGenerator.gravity = (float) TileParticleGenerator
+                        .limit((double) message.value / 1000D, -5D, 5D);
+                case 30 -> particleGenerator.randomSpawnX = (float) TileParticleGenerator
+                        .limit((double) message.value / 10D, -50D, 50D);
+                case 31 -> particleGenerator.randomSpawnY = (float) TileParticleGenerator
+                        .limit((double) message.value / 10D, -50D, 50D);
+                case 32 -> particleGenerator.randomSpawnZ = (float) TileParticleGenerator
+                        .limit((double) message.value / 10D, -50D, 50D);
                 case 40 -> particleGenerator.beamRed = TileParticleGenerator.limit(message.value, 0, 255);
                 case 41 -> particleGenerator.beamGreen = TileParticleGenerator.limit(message.value, 0, 255);
                 case 42 -> particleGenerator.beamBlue = TileParticleGenerator.limit(message.value, 0, 255);
-                case 43 -> particleGenerator.beamPitch = (float) TileParticleGenerator.limit(
-                        (double) message.value / 10D, -180D, 180D);
-                case 44 -> particleGenerator.beamYaw = (float) TileParticleGenerator.limit(
-                        (double) message.value / 10D, -180D, 180D);
-                case 45 -> particleGenerator.beamRotation = (float) TileParticleGenerator.limit(
-                        (double) message.value / 100D, -1D, 1D);
-                case 46 -> particleGenerator.beamScale = (float) TileParticleGenerator.limit(
-                        (double) message.value / 100D, 0D, 5D);
-                case 47 -> particleGenerator.beamLength = (float) TileParticleGenerator.limit(
-                        (double) message.value / 100D, 0D, 320D);
+                case 43 -> particleGenerator.beamPitch = (float) TileParticleGenerator
+                        .limit((double) message.value / 10D, -180D, 180D);
+                case 44 -> particleGenerator.beamYaw = (float) TileParticleGenerator
+                        .limit((double) message.value / 10D, -180D, 180D);
+                case 45 -> particleGenerator.beamRotation = (float) TileParticleGenerator
+                        .limit((double) message.value / 100D, -1D, 1D);
+                case 46 -> particleGenerator.beamScale = (float) TileParticleGenerator
+                        .limit((double) message.value / 100D, 0D, 5D);
+                case 47 -> particleGenerator.beamLength = (float) TileParticleGenerator
+                        .limit((double) message.value / 100D, 0D, 320D);
                 case 100, 101, 102, 103 -> {
                     if (message.value != 1 && message.value != 2 && message.value != 3 && message.value != 10)
                         return null;
                     particleGenerator.page = message.value;
                 }
                 case 110 -> particleGenerator.canParticleCollide = message.value == 1;
-                case 111 -> particleGenerator.selectedParticle = TileParticleGenerator.limit(
-                        message.value, 1, TileParticleGenerator.MAXIMUM_PARTICLE_INDEX);
+                case 111 -> particleGenerator.selectedParticle = TileParticleGenerator
+                        .limit(message.value, 1, TileParticleGenerator.MAXIMUM_PARTICLE_INDEX);
                 case 112 -> particleGenerator.isParticlesEnabled = message.value == 1;
                 case 120 -> particleGenerator.isBeamEnabled = message.value == 1;
                 case 121 -> particleGenerator.shouldRenderCore = message.value == 1;
