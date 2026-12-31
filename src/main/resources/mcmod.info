@@ -2,13 +2,12 @@
 {
   "modid": "${modId}",
   "name": "${modName}",
-  "description": "This is a mod that was originally made for the Tolkiencraft mod pack but it has since evolved way beyond that. This mod adds a lot of extremely expensive and powerful end game items as well as a lot of random useful bits and pieces.",
+  "description": "Мод изначально создан для модпака Tolkiencraft, но затем значительно развился. Он добавляет мощные инструменты, предметы, броню и дорогой позднеигровой контент на основе руды Draconium.",
   "version": "${modVersion}",
   "mcversion": "${minecraftVersion}",
-  "url": "http://www.brandon3055.com/",
-  "updateUrl": "",
-  "authorList": ["brandon3055"],
-  "credits": "",
+  "url": "https://github.com/Max-Haswell/Draconic-Evolution",
+  "authorList": ["Max_Haswell"],
+  "credits": "Авторы оригинала: brandon3055",
   "logoFile": "banner.png",
   "screenshots": [],
   "dependencies": []
