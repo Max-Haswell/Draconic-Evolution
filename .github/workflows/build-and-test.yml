@@ -16,4 +16,7 @@ jobs:
       pull-requests: write
       statuses: write
     uses: GTNewHorizons/GTNH-Actions-Workflows/.github/workflows/build-and-test.yml@master
+    with:
+      workspace: "setupCIWorkspace && bash .github/spotless-diff-temp.sh"
+      disable-spotless-pr: true
     secrets: inherit
