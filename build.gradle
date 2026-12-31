@@ -4,12 +4,12 @@ plugins {
     id 'com.gtnewhorizons.gtnhconvention'
 }
 
-// Release tags use vN, while the mod's internal version uses N.0.0.
-// GTNH Gradle reads project.version for mcmod.info and ext.modVersion for the
-// generated Java version constant, so both values must be normalized together.
+// Keep the tag in project.version for artifact names. Internal metadata and
+// generated Java tags use N.0.0 instead.
 def releaseTagVersion = project.version.toString()
 if (releaseTagVersion ==~ /v[0-9]+/) {
     def internalVersion = releaseTagVersion.substring(1) + '.0.0'
-    project.version = internalVersion
     project.ext.modVersion = internalVersion
+    project.extensions.getByName('toolchainModule').mcmodInfoProperties
+        .put('modVersion', internalVersion)
 }
