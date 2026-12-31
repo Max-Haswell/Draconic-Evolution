@@ -103,4 +103,5 @@ jobs:
 
       - name: Show dry-run result
         if: ${{ env.DRY_RUN == 'true' }}
-        run: echo "Dry run: next release would be ${{ steps.version.outputs.tag }}"
+        run: |
+          echo "Dry run: next release would be ${{ steps.version.outputs.tag }}"
