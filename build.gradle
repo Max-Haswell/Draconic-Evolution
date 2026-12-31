@@ -10,6 +10,6 @@ def releaseTagVersion = project.version.toString()
 if (releaseTagVersion ==~ /v[0-9]+/) {
     def internalVersion = releaseTagVersion.substring(1) + '.0.0'
     project.ext.modVersion = internalVersion
-    project.extensions.getByName('toolchainModule').mcmodInfoProperties
+    project.gtnhGradle.toolchainModule.mcmodInfoProperties
         .put('modVersion', internalVersion)
 }
