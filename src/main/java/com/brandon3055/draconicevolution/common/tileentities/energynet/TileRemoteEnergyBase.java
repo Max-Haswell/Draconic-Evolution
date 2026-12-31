@@ -26,6 +26,7 @@ import com.brandon3055.draconicevolution.common.utils.DataUtils;
 import com.brandon3055.draconicevolution.common.utils.EnergyStorage;
 import com.brandon3055.draconicevolution.common.utils.ItemNBTHelper;
 import com.brandon3055.draconicevolution.common.utils.LogHelper;
+import com.brandon3055.draconicevolution.common.utils.NBTTagCompoundHelper;
 import com.brandon3055.draconicevolution.common.utils.Utils;
 
 import cpw.mods.fml.relauncher.Side;
@@ -390,7 +391,7 @@ public abstract class TileRemoteEnergyBase extends TileObjectSync implements IRe
         int requestedCount = Math.max(0, compound.getInteger("LinkCount"));
         List<Integer> linkIndices = new ArrayList<Integer>();
         String markerPrefix = "X_LinkedDevice_";
-        for (Object keyObject : compound.getKeySet()) {
+        for (Object keyObject : NBTTagCompoundHelper.getKeys(compound)) {
             if (!(keyObject instanceof String)) continue;
             String key = (String) keyObject;
             if (!key.startsWith(markerPrefix)) continue;

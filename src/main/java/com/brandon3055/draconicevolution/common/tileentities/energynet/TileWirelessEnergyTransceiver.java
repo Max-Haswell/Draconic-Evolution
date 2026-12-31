@@ -18,6 +18,7 @@ import com.brandon3055.draconicevolution.client.render.particle.Particles;
 import com.brandon3055.draconicevolution.common.handler.BalanceConfigHandler;
 import com.brandon3055.draconicevolution.common.items.tools.Wrench;
 import com.brandon3055.draconicevolution.common.lib.References;
+import com.brandon3055.draconicevolution.common.utils.NBTTagCompoundHelper;
 import com.brandon3055.draconicevolution.common.utils.Utils;
 
 import cofh.api.energy.IEnergyReceiver;
@@ -213,7 +214,7 @@ public class TileWirelessEnergyTransceiver extends TileRemoteEnergyBase {
         int requestedCount = Math.max(0, compound.getInteger("Receiver_Count"));
         List<Integer> receiverIndices = new ArrayList<Integer>();
         String coordinateSuffix = "_XCoord";
-        for (Object keyObject : compound.getKeySet()) {
+        for (Object keyObject : NBTTagCompoundHelper.getKeys(compound)) {
             if (!(keyObject instanceof String)) continue;
             String key = (String) keyObject;
             if (!key.endsWith(coordinateSuffix)) continue;
